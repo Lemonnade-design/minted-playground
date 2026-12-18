@@ -836,7 +836,10 @@ dev.addEventListener('click',e=>{
   const b=e.target.closest('[data-to]');
   if(b){const here=stack[stack.length-1];const sc=document.getElementById(here);
     if(OPS.includes(here)&&(b.dataset.to==='s06'||b.dataset.to==='s16')){if(!sc._ok){toast(sc._amt&&sc._amt.value?'Fix the amount to continue':'Enter an amount to continue');sc._amt&&sc._amt.focus();return;}placed();}
-    if(b.dataset.to==='s11'){marketTab('traded');go('s03');return;}   /* was the Watchlist tab, gone (user 2026-12-18) */
+    if(b.dataset.to==='s11'){marketTab('traded');go('s03');return;}
+    /* Existing user holds nothing (no sign-up reward, user 2026-12-18): Portfolio is the empty one, "Make your first investment" */
+    if(b.dataset.to==='s07'&&document.documentElement.dataset.user==='n1'){go('s17');return;}
+    if(b.dataset.to==='s17'&&document.documentElement.dataset.user!=='n1'&&b.closest('.fixed.bottom')){go('s07');return;}   /* was the Watchlist tab, gone (user 2026-12-18) */
     if(b.dataset.tm){marketTab({traded:'traded',gainers:'gainers',losers:'losers'}[window._tmKey]||'traded');go('s03');return;}
     go(b.dataset.to);return;}
   if(e.target.closest('input'))return;
@@ -2737,6 +2740,8 @@ setTimeout(()=>{const sc=document.getElementById('s07'),lay=sc&&sc.querySelector
  new MutationObserver(()=>{if(!(fp&&!fp.classList.contains('hide'))&&parseFloat(lay.style.height)!==BASEH+curExtra())sync();}).observe(lay,{attributes:true,attributeFilter:['style']});
  const onUser=()=>{const u=document.documentElement.dataset.user,m=u==='pc'||u==='n1'?u:'';if(m!==mode){mode=m;layout();}};
  addEventListener('minted-user',onUser);onUser();
+ addEventListener('minted-user',()=>{const on=document.querySelector('#device .screen.on'),n1=document.documentElement.dataset.user==='n1',to=on&&(n1&&on.id==='s07'?'s17':!n1&&on.id==='s17'?'s07':'');
+  if(to){const dv=document.getElementById('device'),b=document.createElement('button');b.hidden=true;b.dataset.to=to;dv.appendChild(b);b.click();b.remove();}});   /* on Portfolio when the user switches: the matching one */
  /* New user 1 holds only TSLA, so the P&L card above shows TSLA's numbers (from its holding card) */
  {const P=(c,t)=>[...lay.querySelectorAll(':scope > p.'+c)].filter(e=>tp(e)===t).sort((a,b)=>lf(a)-lf(b));
   const pl=P('v-2zv4sqe7',132)[0],pc=P('v-v8o0gov',135)[0],[inv,cur]=P('vwqscufyr',190),els=[pl,pc,inv,cur].filter(Boolean);

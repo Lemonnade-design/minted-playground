@@ -1188,7 +1188,7 @@ const avail=()=>(bonus.r?0:500)+refs.filter(x=>!x[1]).length*500;
 /* the app's "New user 1": claimed the sign-up reward, no referrals yet → 500 earned (redeemed), empty Your Referrals */
 /* CoinSwitch user sees the same page as New user 1 (user 2026-12-18) */
 const N1=(()=>{try{const u=localStorage.getItem('mintedUser');return u==='n1'||u==='cs'}catch(e){return false}})();
-const CS=(()=>{try{return localStorage.getItem('mintedUser')==='cs'}catch(e){return false}})();   /* CoinSwitch user: no sign-up bonus, so 0 earned and 0 redeemed (user 2026-12-18) */
+const CS=(()=>{try{const u=localStorage.getItem('mintedUser');return u==='cs'||u==='n1'}catch(e){return false}})();   /* no sign-up bonus, so 0 earned and 0 redeemed, and no Sign-up bonus rows: CoinSwitch user, and Existing user (n1) too (user 2026-12-18) */
 if(CS)document.body.dataset.real='cs';
 if(N1){refs.length=0;const fv=document.querySelector('#s-refs .fv');if(fv)fv.textContent=CS?'0':'500';
  const rl=document.querySelector('#s-refs .fl3 .lt em');if(rl){rl.textContent='· 0 friends';rl.closest('.fl3').querySelector('b').textContent='0';}}
