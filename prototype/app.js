@@ -178,7 +178,7 @@ const CAPS={Large:null,Mid:null,Small:null,Micro:null};
  // Top Movers list
  kids().filter(e=>top(e)>=640&&top(e)<955).forEach(e=>e.classList.add('hide'));
  const tml=document.createElement('div');tml.className='tml';Object.assign(tml.style,{left:'0px',top:'646.5px',width:'360px',height:'310px'});lay.appendChild(tml);
- function rows(key){window._tmKey=key;const list=key==='gainers'?[...STOCKS].filter(s=>s.c>0).sort((a,b)=>b.c-a.c).slice(0,5).map(s=>s.tk):TM[key];
+ function rows(key){window._tmKey=key;const list=key==='gainers'?[...STOCKS].filter(s=>s.c>0).sort((a,b)=>b.c-a.c).slice(0,5).map(s=>s.tk):key==='losers'?[...STOCKS].filter(s=>s.c<0).sort((a,b)=>a.c-b.c).slice(0,5).map(s=>s.tk):TM[key];
   tml.innerHTML=list.map((tk,i)=>{const st=S$(tk);const y=i*62;const up=st.c>=0;return lg(st,16,y+17,24)+
    `<p class="tx v2lfylj7w n" style="left:52px;top:${y+12}px;width:170px;height:16px">${st.short}</p>`+
    `<p class="tx vgzcnhena n" style="left:52px;top:${y+30}px;width:170px;height:16px">${st.cat} • ${st.tk}</p>`+
@@ -204,7 +204,18 @@ const CAPS={Large:null,Mid:null,Small:null,Micro:null};
   set(0);}
  /* no Watchlist anywhere (user 2026-12-18): its chip goes, Most Traded and Top Gainers slide left into its place */
  {const L=e=>parseFloat(e.style.left),row=kids().filter(e=>top(e)===606.5||top(e)===612.5),wl=row.filter(e=>L(e)<125);if(wl.length){const dx=L(row.find(e=>e.tagName==='DIV'&&L(e)>=125))-L(wl.find(e=>e.tagName==='DIV'));wl.forEach(e=>e.remove());row.filter(e=>L(e)>=125).forEach(e=>e.style.left=(L(e)-dx)+'px');}}
- chips(606.5,['traded','gainers'],rows);
+ /* Top Movers chips (user 2026-12-18): Most Traded · Top Gainers · Top Losers. Three don't fit the 360 row, so the chips move
+    into a sideways-scrolling row (.hrow, like By Market Cap); Top Losers is Top Gainers' chip with its trend icon flipped */
+ {const L=e=>parseFloat(e.style.left),row=kids().filter(e=>top(e)===606.5||top(e)===612.5),gb=row.filter(e=>e.tagName==='DIV').sort((a,b)=>L(b)-L(a))[0];
+  if(gb){const gx=L(gb),gi=row.filter(e=>L(e)>=gx),lw=104,lx=gx+parseFloat(gb.style.width)+12;
+   gi.forEach(e=>{const c=e.cloneNode(true);c.style.left=(L(e)-gx+lx)+'px';if(c.tagName==='P'){c.textContent='Top Losers';c.style.width=(parseFloat(c.style.width)-7)+'px';}if(c.tagName==='DIV')c.style.width=lw+'px';if(c.tagName.toLowerCase()==='svg')c.style.transform='scaleY(-1)';lay.appendChild(c);row.push(c);});}
+  const hr=document.createElement('div');hr.className='hrow tmchips';Object.assign(hr.style,{left:'0px',top:'606.5px',width:'360px',height:'28px'});lay.appendChild(hr);
+  row.forEach(e=>{e.style.top=(top(e)-606.5)+'px';delete e.dataset.otop;hr.appendChild(e);});
+  const R2=Math.max(...row.map(e=>L(e)+parseFloat(e.style.width||0)));hr.insertAdjacentHTML('beforeend',`<i style="left:${R2+16}px;top:0;width:1px;height:1px"></i>`);
+  const keys=['traded','gainers','losers'],boxes=row.filter(e=>e.tagName==='DIV').sort((a,b)=>L(a)-L(b)),texts=row.filter(e=>e.tagName==='P').sort((a,b)=>L(a)-L(b));
+  const set=i=>{boxes.forEach((b,j)=>{b.className=j===i?'u-f1mq248m':'u-no2kw0qn';});texts.forEach((x,j)=>{x.classList.remove('v-6fx3e2wt','vv6p7ed6t','C');x.classList.add(j===i?'v-6fx3e2wt':'vv6p7ed6t');});rows(keys[i]);};
+  boxes.forEach((b,i)=>{const bt=document.createElement('button');bt.className='hs';bt.setAttribute('aria-label',texts[i]?texts[i].textContent:keys[i]);Object.assign(bt.style,{left:b.style.left,top:'0px',width:b.style.width,height:b.style.height,zIndex:7});bt.addEventListener('click',ev=>{ev.stopPropagation();set(i);});hr.appendChild(bt);});
+  set(0);}
  chips(1066.5,['Large','Mid','Small','Micro'],cards);
  // keep tray shift working for the new containers
  lay.dataset.h=parseFloat(lay.dataset.h||lay.style.height);
@@ -822,7 +833,7 @@ dev.addEventListener('click',e=>{
   if(b){const here=stack[stack.length-1];const sc=document.getElementById(here);
     if(OPS.includes(here)&&(b.dataset.to==='s06'||b.dataset.to==='s16')){if(!sc._ok){toast(sc._amt&&sc._amt.value?'Fix the amount to continue':'Enter an amount to continue');sc._amt&&sc._amt.focus();return;}placed();}
     if(b.dataset.to==='s11'){marketTab('traded');go('s03');return;}   /* was the Watchlist tab, gone (user 2026-12-18) */
-    if(b.dataset.tm){marketTab({traded:'traded',gainers:'gainers'}[window._tmKey]||'traded');go('s03');return;}
+    if(b.dataset.tm){marketTab({traded:'traded',gainers:'gainers',losers:'losers'}[window._tmKey]||'traded');go('s03');return;}
     go(b.dataset.to);return;}
   if(e.target.closest('input'))return;
   dev.classList.add('flash');clearTimeout(dev._t);dev._t=setTimeout(()=>dev.classList.remove('flash'),450);});
