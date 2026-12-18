@@ -2051,7 +2051,7 @@ ol button.on{background:var(--stage)}
 #device .pc2-pnl b{font:700 14px/20px var(--font);color:var(--l3-content-primary);white-space:nowrap}
 #device .pc2-pnl span.up{color:var(--l3-content-accent-indicator-up-default)}
 #device .pc2-pnl span.dn{color:var(--l3-content-accent-indicator-down-default)}
-#device .pc2-div{display:block;width:100%;height:0;border-top:1px solid var(--l3-border-light);border-bottom:1px solid var(--l3-border-light)}
+#device .pc2-div{display:block;width:100%;height:0;border-top:1px solid var(--l3-border-intense)}   /* one 1 px line in L3 border-intense (user 2026-12-18; was two border-light hairlines, 2 px) */
 #device .pc2-m{display:flex;justify-content:space-between;width:100%}
 #device .pc2-m>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 #device .pc2-m>div:nth-child(2){align-items:center;text-align:center}
@@ -2275,3 +2275,7 @@ ol button.on{background:var(--stage)}
 .pvdock .dk-sw::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--l3-content-secondary);transition:transform .2s,background .2s}
 .pvdock .dk-nm[aria-pressed="true"] .dk-sw{background:var(--l3-surface-accent-brand-default)}
 .pvdock .dk-nm[aria-pressed="true"] .dk-sw::after{transform:translateX(10px);background:var(--l3-static-white)}
+
+/* Home coin pill: hidden while the Available coins card is on screen (app.js · cp-off), fades in once it scrolls away */
+#device .coinpill{transition:opacity .2s,transform .2s}
+#device .coinpill.cp-off{opacity:0;transform:scale(.92);pointer-events:none}

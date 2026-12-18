@@ -1,3 +1,7 @@
+/* the pages inside the app (claim flow, Refer & Earn, Your Mint Coins) load with the build's id in their address, so a new
+   publish reaches browsers that still hold an older copy (user 2026-12-18: changes didn't show until a hard refresh) */
+window.mxV=(()=>{const m=document.querySelector('meta[name="build-id"]');return m?'&v='+m.content:'';})();
+document.querySelectorAll('iframe.mc-frame').forEach(f=>{const s=f.getAttribute('src');if(s&&window.mxV&&!/[?&]v=/.test(s)){const [p,h]=s.split('#');f.setAttribute('src',p+(p.includes('?')?'':'?')+window.mxV.slice(p.includes('?')?0:1)+(h?'#'+h:''));}});
 
 /* Invite / share: a share bottom sheet — in the Minted APK Android's own (MainActivity · MintedNative), everywhere else
    ours (share-sheet.js, laid out like Android's: Sharing link, the link + copy, actions, people, apps). Used by every invite button. */
@@ -2186,7 +2190,7 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
  function finish(){try{sessionStorage.setItem('mx-in','1')}catch(e){}el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');
   const home=to=>{stack=[to==='portfolio'?'s07':'s01'];show();if(AUTH.done)AUTH.done();};
   if(AUTH.claim){AUTH.claim=false;stack=['s01'];show();claimFlow(el.parentElement,home);}else home('home');},280);}
- function claimFlow(host,done){const f=document.createElement('iframe');f.className='claimfx';f.title='Claim your sign-up bonus';f.src='/minted-playground/prototype/claim/index.html?embed';   /* the file by name: the dev server answers a bare folder with the app itself */
+ function claimFlow(host,done){const f=document.createElement('iframe');f.className='claimfx';f.title='Claim your sign-up bonus';f.src='/minted-playground/prototype/claim/index.html?embed'+window.mxV;   /* the file by name: the dev server answers a bare folder with the app itself */
   const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='minted-claim')return;removeEventListener('message',on);
    f.classList.add('out');setTimeout(()=>f.remove(),280);done(e.data.to);};
   addEventListener('message',on);host.appendChild(f);
@@ -2567,7 +2571,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
    The Home refer cards (Refer now · Refer more) open it over the app. Its back arrow (or the phone's Back) closes it;
    its Claim now opens Your Mint Coins (s24). */
 function openRefHome(){const dev=document.getElementById('device');if(!dev||dev.querySelector('.claimfx.refhome:not(.out)'))return;
- const f=document.createElement('iframe');f.className='claimfx refhome';f.title='Refer and earn';f.src='/minted-playground/prototype/refhome/index.html?embed';   /* the file by name: the dev server answers a bare folder with the app itself */
+ const f=document.createElement('iframe');f.className='claimfx refhome';f.title='Refer and earn';f.src='/minted-playground/prototype/refhome/index.html?embed'+window.mxV;   /* the file by name: the dev server answers a bare folder with the app itself */
  const close=then=>{removeEventListener('message',on);f.classList.add('out');setTimeout(()=>f.remove(),280);if(then)then();};
  const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='minted-refhome')return;
   if(e.data.to==='coins')close(()=>{const b=document.createElement('button');b.hidden=true;b.dataset.to='s24';dev.appendChild(b);b.click();b.remove();});
@@ -2711,11 +2715,32 @@ setTimeout(()=>{const sc=document.getElementById('s07'),lay=sc&&sc.querySelector
  /* New user 1 holds only TSLA, so the P&L card above shows TSLA's numbers (from its holding card) */
  {const P=(c,t)=>[...lay.querySelectorAll(':scope > p.'+c)].filter(e=>tp(e)===t).sort((a,b)=>lf(a)-lf(b));
   const pl=P('v-2zv4sqe7',132)[0],pc=P('v-v8o0gov',135)[0],[inv,cur]=P('vwqscufyr',190),els=[pl,pc,inv,cur].filter(Boolean);
-  const tsla=['₹27,950.00','+4.30%','₹6,50,000.00','₹6,50,000.00'],orig=els.map(e=>e.textContent);
+  const tsla=['₹3.58','+3.58%','₹100.00','₹103.58']   /* the 500-coin sign-up reward in TSLA (see the holdings maths below) */,orig=els.map(e=>e.textContent);
   const pnl=()=>{const n1=document.documentElement.dataset.user==='n1';els.forEach((e,i)=>{e.textContent=n1?tsla[i]:orig[i];});};
   if(els.length===4){addEventListener('minted-user',pnl);pnl();}}
  sync();},0);
 
+/* Portfolio holdings, worked out from Mint Coins (user 2026-12-18): 1 Mint Coin = ₹0.20, so every reward's invested amount is
+   coins × 0.20, bought at an entry a little under today's price. The holdings match Your Mint Coins: the 500-coin sign-up
+   bonus in TSLA, then the 2,500 redeemed referral coins in AAPL (1,000), NVDA (1,000) and AMZN (500) — 3,000 coins, ₹600.
+   TSLA 0.002694 @ 37,120 → ₹103.58 (+3.58%) · AAPL 0.009412 @ 21,250 → ₹206.03 (+3.01%) · NVDA 0.017794 @ 11,240 → ₹205.21
+   (+2.60%) · AMZN 0.005376 @ 18,600 → ₹101.94 (+1.94%); total ₹600.00 → ₹616.75, +₹16.75 (+2.79%). */
+setTimeout(()=>{const lay=document.querySelector('#s07 .layer');if(!lay)return;const RATE=0.20,r2=v=>v.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+ /* today's prices are the Market list's (STOCKS p): TSLA 38,450.20 · AAPL 21,890.40 · NVDA 11,532.60 · AMZN 18,960.30 */
+ const H=[['TSLA',500,37120,38450.20],['AAPL',1000,21250,21890.40],['NVDA',1000,11240,11532.60],['AMZN',500,18600,18960.30]].map(([tk,coins,entry,price])=>{const inv=coins*RATE,qty=inv/entry,cur=qty*price;return {tk,entry,inv,qty,cur,pnl:cur-inv};});
+ const cards=[...lay.querySelectorAll('.pc2')].sort((a,b)=>parseFloat(a.style.top)-parseFloat(b.style.top));
+ cards.forEach((c,i)=>{const h=H[i];if(!h)return;
+  c.querySelector('.pc2-pair b').textContent=h.tk;c.querySelector('.pc2-pair span').textContent=h.qty.toFixed(6);
+  const lg=c.querySelector('.pc2-logo');if(lg&&h.tk==='AMZN')lg.innerHTML='<i class="im" style="background:#ff9900;display:grid;place-items:center;font:800 12px/1 var(--font);color:#fff">a</i>';   /* the 4th card was a leftover NVDA export; its logo becomes Amazon\'s */
+  c.querySelector('.pc2-pnl b').textContent='+₹'+r2(h.pnl);const pc=c.querySelector('.pc2-pnl span');pc.textContent='+'+(h.pnl/h.inv*100).toFixed(2)+'%';pc.className='up';
+  const m=[...c.querySelectorAll('.pc2-m > div > b')];if(m.length===3){m[0].textContent='₹'+r2(h.inv);m[1].textContent='₹'+r2(h.cur);
+   const tn=[...m[2].childNodes].reverse().find(n=>n.nodeType===3&&n.textContent.trim());if(tn)tn.textContent=h.entry.toLocaleString('en-IN');else m[2].append(h.entry.toLocaleString('en-IN'));}});
+ /* the summary above the cards: the four together (New user 1 shows its TSLA alone, set above) */
+ const tp=e=>parseFloat(e.style.top),lf=e=>parseFloat(e.style.left),P=(c,y)=>[...lay.querySelectorAll(':scope > p.'+c)].filter(e=>tp(e)===y).sort((a,b)=>lf(a)-lf(b));
+ const ti=H.reduce((s,h)=>s+h.inv,0),tc=H.reduce((s,h)=>s+h.cur,0),pl=P('v-2zv4sqe7',132)[0],pp=P('v-v8o0gov',135)[0],[inv,cur]=P('vwqscufyr',190);
+ const set=(e,v)=>{if(!e)return;e.textContent=v;};
+ const paint=()=>{if(document.documentElement.dataset.user==='n1')return;set(pl,'₹'+r2(tc-ti));set(pp,'+'+((tc-ti)/ti*100).toFixed(2)+'%');set(inv,'₹'+r2(ti));set(cur,'₹'+r2(tc));};
+ paint();addEventListener('minted-user',()=>setTimeout(paint,0));},60);
 /* Portfolio: Markets only (user, 2026-12-18) — no Futures tab and no Orders & History button in the tab row */
 (()=>{const bar=document.querySelector('#s07 .ptabs');if(!bar)return;bar.querySelectorAll('[data-ptab="fut"], .oh').forEach(e=>e.remove());
  /* one section only, so no tab: a plain "Your holdings" heading — no selected state, no underline, no divider */
@@ -2734,4 +2759,10 @@ setTimeout(()=>{const sc=document.getElementById('s07'),lay=sc&&sc.querySelector
  b.style.cssText='right:56px;top:36px;height:32px';   /* 8 left of the 32px Search circle at x 312 */
  const paint=()=>{const u=document.documentElement.dataset.user,n=u==='cs'||u==='n1'?'0':'4,000';   /* New user 1: 0 (user 2026-12-18; was 500) */   /* same as Home's Available coins card */
   b.innerHTML=`<img src="/minted-playground/prototype/assets/coin-silver.png" width="24" height="24" alt=""><span>${n}</span>`;   /* just the number (user 2026-12-18); the label below still says Mint Coins */b.setAttribute('aria-label',`${n} Mint Coins. Open Your Mint Coins`);};
- paint();addEventListener('minted-user',paint);f.appendChild(b);})();
+ paint();addEventListener('minted-user',paint);f.appendChild(b);
+ /* shown only once Home's Available coins card has scrolled up under the header (user 2026-12-18): while that card is on
+    screen the balance is already there, so the pill stays hidden; it fades in when the card leaves, out when it's back */
+ b.classList.add('cp-off');const sc=document.querySelector('#s01 .scroll'),HDR=80;   /* the top bar: Search ends at 68, + 12 */
+ const check=()=>{const rc=document.querySelector('#s01 .rewardcard'),s=sc&&sc.getBoundingClientRect();if(!rc||!s)return;
+  const gone=rc.getBoundingClientRect().bottom<s.top+HDR;b.classList.toggle('cp-off',!gone);b.tabIndex=gone?0:-1;b.setAttribute('aria-hidden',String(!gone));};
+ if(sc)sc.addEventListener('scroll',check,{passive:true});addEventListener('resize',check);[0,800,1600].forEach(ms=>setTimeout(check,ms));})();

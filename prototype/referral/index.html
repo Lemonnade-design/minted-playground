@@ -906,8 +906,9 @@ document.addEventListener('click',e=>{if(!e.target.closest('#viewPf'))return;e.p
 /* the referral app's home (waitlist) is not part of Minted: anything that goes there lands on Your Mint Coins instead */
 addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')location.replace('#referrals');});
 </script>
-<style>/* in the app: Your Mint Coins title left-aligned, 8 after the back arrow (as on Refer & Earn) */
-#s-refs .hdr .in{justify-content:flex-start}#s-refs .hdr .in>.h16{margin-left:-4px}#s-refs .hdr .in>span:last-child:not(.h16){display:none}
+<style>/* in the app: Your Mint Coins title centred in the header (user 2026-12-18, like Refer & Earn; was left-aligned after the
+   back arrow) — laid over the header bar (the inner row sits 20 in), so it is on the screen's centre line */
+#s-refs .hdr .in{justify-content:flex-start}#s-refs .hdr .in>.h16{position:absolute;left:48px;right:48px;margin:0;text-align:center;pointer-events:none}#s-refs .hdr .in>span:last-child:not(.h16){display:none}
 </style>
 <style>nav.bar.nv{display:none!important}.sbar{display:none!important}#persona{display:none!important} /* + the referral demo's user-type switch */</style>
 <style>/* Claim your reward: the line under the tile is the stock name alone (user 2026-12-18). "500 Mint Coins" and the divider
@@ -915,6 +916,16 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
 .pt-line{justify-content:center}.pt-line>span:first-child,.pt-line>i,.pt-line #oIcon{display:none}
 /* Claim your reward subheading (user 2026-12-18): "Claim your free US market reward", L3 Label/14 in content-secondary (was a 12 px description line). #giftFrom is kept hidden: the script still writes to it */
 .pt-fine{font:var(--l3-text-label-14);color:var(--l3-content-secondary)}</style>
+<style>/* Your rank row (user 2026-12-18; same as refhome): the rank in the same 28 px circle as the rows above (.medal.mn), no "#";
+   1 digit L3 Label 14, 2 digits Label 12, 3+ digits Label 10 (data-len, set at the end of the page) */
+.me .medal.me-rk[data-len="2"]{font:var(--l3-text-label-12)}.me .medal.me-rk[data-len="3"],.me .medal.me-rk[data-len="4"]{font:var(--l3-text-label-10)}</style>
+<style>/* Your Mint Coins card: the Minted silver coin in front of the stack, zoomed like the Home coin so its M reads and it fills the circle */
+/* the stack reads left to right, front to back: each coin 50% under the one before it (20 of 40), the Minted coin first; all three 40 px */
+.fstk .stok{margin-left:-20px}.fstk .stok:first-child{margin-left:0;width:40px;height:40px;z-index:3}   /* same 40 as Apple and NVIDIA (user 2026-12-18; was 48) */.fstk .stok:nth-child(2){z-index:2}.fstk .stok:last-child{width:40px;height:40px;z-index:1}
+.fstk .stok.mcn{background:none;overflow:hidden}.fstk .stok.mcn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform:scale(1.3);clip-path:circle(38.5%)}</style>
+<style>/* Sign-up bonus row (user 2026-12-18): a gift in place of the coin — the bonus is for downloading the app. Figma "Referral
+   Program" 4911:22444 (Gift · for you, 79 x 87), at 36 x 39.5 (user 2026-12-18; was 30 x 33), centred on the two text lines beside it */
+.av.coin.gift .gf{left:0;top:-9.7px;width:36px;height:39.5px;object-fit:contain}   /* on the text's centre line: the icon slot itself sits 8 below it (user 2026-12-18) */</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1001,7 +1012,7 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
      <div class="rows" id="lbRows"></div>
      <div>
       <div class="yr"><i></i>YOUR RANK<i></i></div>
-      <div class="me"><span class="pill2">#96</span><div class="nm" style="flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)"><span class="l14">You</span></div><span class="pts">4,000</span></div>
+      <div class="me"><span class="medal mn me-rk" aria-label="Rank 96">96</span><div class="nm" style="flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)"><span class="l14">You</span></div><span class="pts">4,000</span></div>
      </div>
     </div>
    </div>
@@ -1185,7 +1196,7 @@ const chev='<svg width="12" height="12" viewBox="0 0 20 20"><path d="M8 5.5l4.5 
 const tick='<svg width="12" height="12" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function stat(r,k){return r?`<span class="st2">${tick}Redeemed</span>`:`<button class="st2 rbtn" data-rd="${k}">Redeem</button>`;}
 function renderRefs(){
- ($('#bonusRow')||{}).innerHTML=`<div class="fr"><div class="who"><span class="av coin"><img src="img/coin.png" alt=""></span><div class="in2"><span class="l14">Sign-up bonus</span><span class="sub2"><b class="pts">+500</b> · Welcome reward</span></div></div>${stat(bonus.r,'b')}</div>`;
+ ($('#bonusRow')||{}).innerHTML=`<div class="fr"><div class="who"><span class="av coin gift"><img class="gf" src="img/gift.png" alt=""></span><div class="in2"><span class="l14">Sign-up bonus</span><span class="sub2"><b class="pts">+500</b> · Welcome reward</span></div></div>${stat(bonus.r,'b')}</div>`;
  const mb=$('#openRedeem');if(mb){const cs=document.body.dataset.user==='cs',none=!cs&&!avail();mb.querySelector('span').textContent=cs?'Invite & earn':none?'Redeemed':'Claim now';mb.disabled=none;mb.toggleAttribute('data-share',cs);$('#bal').textContent=cs?'Start earning today':N1?(CS?'0':'500'):'4,000';$('#bal').classList.toggle('bt',cs);$('#earned .e2k').hidden=cs;}
  const rd=refs.filter(r=>r[1]).length*500+(bonus.r&&!CS?500:0),av=avail();$('#cRd').textContent=rd.toLocaleString('en-IN');$('#cNr').textContent=av.toLocaleString('en-IN');
  $('#refRows').innerHTML=!refs.length?'<div class="pf-empty refs-none"><b>No referrals yet</b><span>Invite friends and earn 500 Mint Coins for every friend who joins.</span><button class="btn pri" data-share>Invite and earn</button></div>':refs.map(([n,r],i)=>`<div class="fr"><div class="who"><span class="av">${n[0]}</span><div class="in2"><span class="l14">${n}</span><span class="sub2"><b class="pts">+500</b> · Joined</span></div></div>${stat(r,i)}</div>`).join('');}
@@ -1269,7 +1280,7 @@ const dLabel=iso=>{const [y,m,d]=iso.split('-').map(Number);return iso===todayIS
 const tokenHTML=k=>{const L=logos[k];return `<span class="stok"><i style="background:${L.bg}"></i><svg viewBox="0 0 18.1 18.1" fill="none">${L.p}</svg></span>`;};
 /* wallet card: flat token until the Three.js coin (coin3d.js) takes over */
 window.__logos=logos;
-{const fs=$('#fstk');if(fs)fs.innerHTML=['nvda','aapl','tsla'].map(tokenHTML).join('');}
+{const fs=$('#fstk');if(fs)fs.innerHTML='<span class="stok mcn"><img src="img/coin-face.png" alt=""></span>'+['aapl','nvda'].map(tokenHTML).join('');}   /* left to right: the Minted coin in front, Apple behind it, NVIDIA furthest back (user 2026-12-18; was Tesla in front on the right) */
 {const wl=$('#wl');if(wl)wl.innerHTML=tokenHTML('tsla');}
 function renderHist(){
  if(document.body.dataset.user==='cs'&&!window.csHas){$('#hist').innerHTML='<div class="pf-empty"><svg width="40" height="40" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h80v-280h-80v280Zm160 0h80v-400h-80v400Zm160 0h80v-160h-80v160Z"/></svg><b>No holdings yet</b><span>Invite friends to earn Mint Coins, then claim them in US markets. They’ll show up here.</span><button class="btn pri" data-share>Invite and earn</button></div>';const e=$('#hist .pf-empty'),sc=$('#s-pf .scroll');requestAnimationFrame(()=>{e.style.minHeight=Math.max(0,sc.clientHeight-(e.getBoundingClientRect().top-sc.getBoundingClientRect().top)*2)+'px';});return;}
@@ -1433,5 +1444,6 @@ closeR();toast.classList.remove('on');sc.scrollTo({top:0});window.resetHow&&rese
 })();
 </script>
 <script src="../share-sheet.js"></script>
+<script>document.querySelectorAll('.me .me-rk').forEach(e=>e.dataset.len=Math.min(4,e.textContent.trim().length));</script>
 </body>
 </html>
