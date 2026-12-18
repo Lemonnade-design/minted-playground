@@ -2251,3 +2251,6 @@ ol button.on{background:var(--stage)}
    markup inside <b> (the user switch rewrites that line); it is only taken out of the flow here. */
 #device .rewardcard .rw-t{position:relative;padding-left:calc(var(--l3-size-40) + var(--l3-spacing-08))}
 #device .rewardcard .rw-t .rw-coin{position:absolute;left:0;top:50%;margin-top:calc(var(--l3-size-40) / -2);width:var(--l3-size-40);height:var(--l3-size-40)}
+/* "Available coins" (user 2026-12-18): no tag, a plain heading in content-secondary, flush with "4,000" and 6 above it
+   (L3 spacing-06: the line's 4 bottom margin + the column's 2 gap are replaced by this) */
+#device .rewardcard .rw-tag{min-height:0;margin:0 0 var(--l3-spacing-04);padding:0;border-radius:0;background:none;box-shadow:none;color:var(--l3-content-secondary)}
