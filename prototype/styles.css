@@ -2243,5 +2243,11 @@ ol button.on{background:var(--stage)}
 /* ===== Home · Refer & Earn, Option 4 · Dotted (.rc-dt, user 2026-12-18): Option 4's card and content as they are (.rc-pd),
    in the card from Figma "Referral Program" 4905:21395 — refcard/dotted/card.svg holds its fill, top-right green glow,
    dotted hairline and edge; the drop shadow is Figma's (0 16 32, black 60%). */
-#device .refcard.rc-g.rc-pd.rc-dt{background:url(refcard/dotted/card.svg) 0 0/100% 100% no-repeat;border-radius:20px;box-shadow:0 16px 32px rgb(0 0 0 / .6)}
+#device .refcard.rc-g.rc-pd.rc-dt{background:url(refcard/dotted/card.svg) 0 0/100% 100% no-repeat;border-radius:var(--l3-radius-16);   /* 16 (user 2026-12-18; Figma 20) */box-shadow:0 16px 32px rgb(0 0 0 / .6)}
 #device .refcard.rc-dt::before,#device .refcard.rc-dt::after{display:none}
+
+/* Home · Available coins (user 2026-12-18): one group — the coin at 40 (L3 size-40) on the left, centred across both
+   lines, and "Available coins" sitting straight above the number, both starting at the same x. The coin stays in the
+   markup inside <b> (the user switch rewrites that line); it is only taken out of the flow here. */
+#device .rewardcard .rw-t{position:relative;padding-left:calc(var(--l3-size-40) + var(--l3-spacing-08))}
+#device .rewardcard .rw-t .rw-coin{position:absolute;left:0;top:50%;margin-top:calc(var(--l3-size-40) / -2);width:var(--l3-size-40);height:var(--l3-size-40)}
