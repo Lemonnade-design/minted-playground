@@ -912,7 +912,9 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
 <style>nav.bar.nv{display:none!important}.sbar{display:none!important}#persona{display:none!important} /* + the referral demo's user-type switch */</style>
 <style>/* Claim your reward: the line under the tile is the stock name alone (user 2026-12-18). "500 Mint Coins" and the divider
    are said on the screen before; the stock icon is already on the tile and in the row below. #oIcon stays in the DOM: the script still sets it. */
-.pt-line{justify-content:center}.pt-line>span:first-child,.pt-line>i,.pt-line #oIcon{display:none}</style>
+.pt-line{justify-content:center}.pt-line>span:first-child,.pt-line>i,.pt-line #oIcon{display:none}
+/* Claim your reward subheading (user 2026-12-18): "Claim your free US market reward", L3 Label/14 in content-secondary (was a 12 px description line). #giftFrom is kept hidden: the script still writes to it */
+.pt-fine{font:var(--l3-text-label-14);color:var(--l3-content-secondary)}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1070,7 +1072,7 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
     <div class="pt-tile" id="ptile" aria-hidden="true"><div class="pt-flat" id="pFlat"><img src="img/tok-tsla.png" alt=""></div></div>
    </div>
    <div class="pt-line"><span>500 Mint Coins</span><i></i><span><img id="oIcon" src="img/tok-tsla.png" alt=""><b id="oName">Tesla</b></span></div>
-   <p class="pt-fine"><span id="giftFrom">Your sign-up bonus</span>, redeemed in US markets. Swipe the tile or tap a stock to switch.</p>
+   <p class="pt-fine">Claim your free US market reward<span id="giftFrom" hidden>Your sign-up bonus</span></p>
    <div class="pt-pick" id="plist" role="radiogroup" aria-label="Stocks"></div>
   </div></div>
   <div class="obar">
