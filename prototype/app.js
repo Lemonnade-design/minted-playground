@@ -2748,19 +2748,22 @@ setTimeout(()=>{const lay=document.querySelector('#s07 .layer');if(!lay)return;c
  const ti=H.reduce((s,h)=>s+h.inv,0),tc=H.reduce((s,h)=>s+h.cur,0),pl=P('v-2zv4sqe7',132)[0],pp=P('v-v8o0gov',135)[0],[inv,cur]=P('vwqscufyr',190);
  const set=(e,v)=>{if(!e)return;e.textContent=v;};
  const paint=()=>{if(document.documentElement.dataset.user==='n1')return;set(pl,'₹'+r2(tc-ti));set(pp,'+'+((tc-ti)/ti*100).toFixed(2)+'%');set(inv,'₹'+r2(ti));set(cur,'₹'+r2(tc));};
- /* the P&L card's layout (user 2026-12-18): 12 in from the left and right, 16 from the top and bottom (card 16..344 x 92..222,
-    content 28..332 x 108..206) — title row with the Markets pill · the amount with its % tag 8 after it (placed from the
+ /* the P&L card's layout (user 2026-12-18): 16 in from the left and right and from the top and bottom (card 16..344 x 92..222,
+    content 32..328 x 108..206) — title row with the Markets pill · the amount with its % tag 8 after it (placed from the
     amount's own width, so it follows when the number changes) · Invested on the left, Current right-aligned on the right */
  const q=(c,l,tt)=>[...lay.children].find(e=>e.classList.contains(c)&&parseFloat(e.style.left)===l&&parseFloat(e.style.top)===tt);
  const flag=q('im',26,108),ttl=q('v30b1cn77',44,108),pill=q('uec0kbs4i',271,104),pillT=q('v-iw7myok',271,110),
   amt=pl,tagB=q('u-r9zt6j1h',131,135),tagT=pp,[lI,lC]=P('v-8uql45kz',174),vI=inv,vC=cur;
  const put=(e,css)=>{if(!e)return;Object.assign(e.style,css);if(e.dataset.otop!==undefined&&css.top)e.dataset.otop=parseFloat(css.top);};
- const layoutSum=()=>{put(pill,{left:'271px',top:'108px'});put(pillT,{left:'271px',top:'114px'});put(flag,{left:'28px',top:'112px'});put(ttl,{left:'50px',top:'112px'});
-  put(amt,{left:'28px',top:'136px',width:'auto',whiteSpace:'nowrap'});
-  if(amt&&tagB&&tagT){const r=document.createRange();r.selectNodeContents(amt);const w=Math.ceil(r.getBoundingClientRect().width/((amt.getBoundingClientRect().width/amt.offsetWidth)||1))||94;
-   const x=28+w+8;put(tagB,{left:x+'px',top:'139px'});put(tagT,{left:(x+6)+'px',top:'139px'});}
-  put(lI,{left:'28px',top:'170px',width:'150px',textAlign:'left'});put(vI,{left:'28px',top:'186px',width:'150px',textAlign:'left'});
-  put(lC,{left:'182px',top:'170px',width:'150px',textAlign:'right'});put(vC,{left:'182px',top:'186px',width:'150px',textAlign:'right'});};
+ /* 16 in from the left and right (user 2026-12-18; was 12): content 32..328. The % tag sits 4 after the amount; the amount's
+    width comes from its font (canvas), so it is right even while Portfolio is off screen and nothing has a size */
+ const cv=document.createElement('canvas').getContext('2d'),textW=e=>{const cs=getComputedStyle(e);cv.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;return Math.ceil(cv.measureText(e.textContent.trim()).width);};
+ const layoutSum=()=>{put(pill,{left:'267px',top:'108px'});put(pillT,{left:'267px',top:'114px'});put(flag,{left:'32px',top:'112px'});put(ttl,{left:'54px',top:'112px'});
+  put(amt,{left:'32px',top:'136px',width:'auto',whiteSpace:'nowrap'});
+  if(amt&&tagB&&tagT){const x=32+textW(amt)+4;put(tagB,{left:x+'px',top:'139px'});put(tagT,{left:(x+6)+'px',top:'139px'});}
+  put(lI,{left:'32px',top:'170px',width:'146px',textAlign:'left'});put(vI,{left:'32px',top:'186px',width:'146px',textAlign:'left'});
+  put(lC,{left:'182px',top:'170px',width:'146px',textAlign:'right'});put(vC,{left:'182px',top:'186px',width:'146px',textAlign:'right'});};
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layoutSum());   /* re-measure once the web font is in */
  const paint2=()=>{paint();requestAnimationFrame(layoutSum);};
  paint2();addEventListener('minted-user',()=>setTimeout(paint2,0));},60);
 /* Portfolio: Markets only (user, 2026-12-18) — no Futures tab and no Orders & History button in the tab row */
@@ -2770,7 +2773,7 @@ setTimeout(()=>{const lay=document.querySelector('#s07 .layer');if(!lay)return;c
  if(t)t.remove();   /* no heading either (user, 2026-12-18): the holdings list starts the section */
  bar.classList.add('ptabs-one');})();
 /* Portfolio header: no Wallet (user, 2026-12-18) — the wallet icon and its tap area go, Search moves to the right edge */
-['s07','s17'].forEach(id=>{const f=document.querySelector('#'+id+' .fixed.top');if(!f)return;const at=(tag,l)=>[...f.children].filter(e=>e.tagName.toLowerCase()===tag&&e.style.left===l);
+['s07','s17','s03'].forEach(id=>{const f=document.querySelector('#'+id+' .fixed.top');if(!f)return;const at=(tag,l)=>[...f.children].filter(e=>e.tagName.toLowerCase()===tag&&e.style.left===l);
  const w=f.querySelector('[data-to="s09"]');if(!w)return;const wl=w.style.left;at('svg',wl).forEach(e=>e.remove());w.remove();
  const sb=f.querySelector('[data-to="s02"]');if(sb){const sl=sb.style.left;at('svg',sl).forEach(e=>e.style.left=wl);sb.style.left=wl;}});
 

@@ -2037,7 +2037,8 @@ ol button.on{background:var(--stage)}
 /* Portfolio holding card — Figma "Position Card — Holdings" (663:11086), built by app.js. Gold = L3 yellow-300 (#f6c12f)
    at the design's own strengths: rim 45%, strip 9% → 3%, lock badge 14% fill / 28% ring. */
 #device .pc2{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:16px;padding:12px 12px 0;overflow:hidden;
- border:1px solid rgb(from var(--l3-base-hue-yellow-300) r g b / .45);border-radius:12px;box-shadow:0 4px 12px rgb(0 0 0 / .06);
+ border:1px solid rgb(from var(--l3-base-hue-yellow-300) r g b / .2);border-radius:12px;   /* gold rim at 20% (user 2026-12-18; was 45%, too strong) */
+ box-shadow:0 4px 12px rgb(0 0 0 / .06);
  background:linear-gradient(180deg,var(--l3-surface-secondary) -36.94%,var(--l3-surface-primary) 28.731%);font-family:var(--font)}
 #device .pc2-top{display:flex;flex-direction:column;gap:12px;width:100%}
 #device .pc2-hd{display:flex;align-items:center;justify-content:space-between;width:100%}
@@ -2051,7 +2052,7 @@ ol button.on{background:var(--stage)}
 #device .pc2-pnl b{font:700 14px/20px var(--font);color:var(--l3-content-primary);white-space:nowrap}
 #device .pc2-pnl span.up{color:var(--l3-content-accent-indicator-up-default)}
 #device .pc2-pnl span.dn{color:var(--l3-content-accent-indicator-down-default)}
-#device .pc2-div{display:block;width:100%;height:0;border-top:1px solid var(--l3-border-intense)}   /* one 1 px line in L3 border-intense (user 2026-12-18; was two border-light hairlines, 2 px) */
+#device .pc2-div{display:block;width:100%;height:0;border-top:1px solid var(--l3-border-light)}   /* one 1 px line in L3 border-light, the subtlest L3 border (user 2026-12-18: "border subtle"; L3 has no border-subtle token) */
 #device .pc2-m{display:flex;justify-content:space-between;width:100%}
 #device .pc2-m>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 #device .pc2-m>div:nth-child(2){align-items:center;text-align:center}
