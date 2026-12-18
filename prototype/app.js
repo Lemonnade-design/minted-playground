@@ -2178,7 +2178,7 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
  setInterval(()=>{if((scr!=='otp'&&scr!=='otp2')||el.hidden||(scr==='otp2'&&(AUTH.err||el.querySelector('.o2.ok'))))return;const p=el.querySelector(scr==='otp2'?'.o2rs':'.au-rs');if(p){const h=otpRs(scr==='otp');if(p.innerHTML!==h)p.innerHTML=h;}},1000);
  function verify2(){const sh=el.querySelector('.o2');if(!sh||sh.classList.contains('ok'))return;
   if(AUTH.otp==='000000'){otpWrong();AUTH.err=true;paint2();setTimeout(()=>{if(scr!=='otp2')return;AUTH.err=false;AUTH.otp='';paint2();},1500);return;}
-  sh.classList.add('ok');setTimeout(()=>{if(scr==='otp2')go('bio');},2600);}
+  sh.classList.add('ok');setTimeout(()=>{if(scr==='otp2')verified();},2600);}
  // splash → sign-in: the splash is kept on top as a snapshot and dissolves away while the next screen rises in underneath
  function smoothTo(s){const snap=el.querySelector('.au-splash');const keep=snap&&snap.cloneNode(true);go(s);if(!keep)return;
   keep.classList.add('au-snap');keep.querySelectorAll('.f3d').forEach(n=>{const src=snap.querySelector('.f3d');if(src)n.replaceWith(src);});el.appendChild(keep);
@@ -2187,14 +2187,22 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
  /* a new user (signed in with OTP, so through biometrics) gets the new-user claim flow before Home: Congratulations →
     pick a US stock → You got it (public/prototype/claim/, from minted-referral-program/exports/new-user-claim-flow.html).
     Close lands on Home, View in portfolio on Portfolio. A returning user (PIN) goes straight Home. */
- function finish(){try{sessionStorage.setItem('mx-in','1')}catch(e){}el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');
+ /* a new user, once the code is verified, goes straight to the claim flow (user 2026-12-18: no "Enable Biometrics?" step;
+    the bio screen is kept, unused) */
+ function verified(){AUTH.claim=true;finish();}
+ function finish(){try{sessionStorage.setItem('mx-in','1')}catch(e){}
   const home=to=>{stack=[to==='portfolio'?'s07':'s01'];show();if(AUTH.done)AUTH.done();};
-  if(AUTH.claim){AUTH.claim=false;stack=['s01'];show();claimFlow(el.parentElement,home);}else home('home');},280);}
+  const close=()=>{el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');},280);};
+  /* the claim flow loads under the sign-in screen and takes over only once Congratulations is on screen, so Home never
+     shows in between (user 2026-12-18: Home flashed first) */
+  if(AUTH.claim){AUTH.claim=false;stack=['s01'];show();const f=claimFlow(el.parentElement,home);let done=false;const go2=()=>{if(done)return;done=true;close();};
+   f.addEventListener('load',()=>requestAnimationFrame(()=>requestAnimationFrame(go2)),{once:true});setTimeout(go2,4000);return;}
+  el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');home('home');},280);}
  function claimFlow(host,done){const f=document.createElement('iframe');f.className='claimfx';f.title='Claim your sign-up bonus';f.src='/minted-playground/prototype/claim/index.html?embed'+window.mxV;   /* the file by name: the dev server answers a bare folder with the app itself */
   const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='minted-claim')return;removeEventListener('message',on);
    f.classList.add('out');setTimeout(()=>f.remove(),280);done(e.data.to);};
   addEventListener('message',on);host.appendChild(f);
-  f._close=()=>on({source:f.contentWindow,data:{type:'minted-claim',to:'home'}});}   /* the phone's Back (window.__mxBack) */
+  f._close=()=>on({source:f.contentWindow,data:{type:'minted-claim',to:'home'}});return f;}   /* the phone's Back (window.__mxBack) */
  window.authStart=(onDone)=>{try{sessionStorage.removeItem('mx-in')}catch(e){}let sk=false;try{sk=localStorage.getItem('kuber-skip-auth')==='1';}catch(e){}if(sk){clearTimeout(AUTH.t);el.hidden=true;try{sessionStorage.setItem('mx-in','1')}catch(e){}if(onDone)onDone();return;}AUTH.done=onDone;AUTH.num='';AUTH.otp='';AUTH.pin='';el.hidden=false;go('splash');clearTimeout(AUTH.t);AUTH.t=setTimeout(()=>smoothTo(AUTH.mode==='pin'?'pin':'login'),AUTH.splash==='s5'?5400:AUTH.splash==='s1'?4200:3000);};
  /* Restart (the switch dock, user 2026-12-18): the new-user claim flow again from its first page, Congratulations · Claim now, over Home */
  window.mxRestartClaim=()=>{clearTimeout(AUTH.t);try{sessionStorage.setItem('mx-in','1')}catch(e){}el.hidden=true;document.querySelectorAll('#device .claimfx').forEach(x=>x.remove());
@@ -2206,14 +2214,14 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
    const was=AUTH[key].length;if(v==='⌫')AUTH[key]=AUTH[key].slice(0,-1);else if(key==='num'&&AUTH.num.length<max)AUTH.num+=v+'9846098460'.slice(AUTH.num.length+1);   /* prototype: one digit fills the rest of the 10-digit number (user, 2026-11-01) */
    else if(AUTH[key].length<max)AUTH[key]+=v;AUTH.err=false;const full=key==='otp'&&was===5&&AUTH.otp.length===6;   // OTP: verifies itself once all 6 digits are in
    if(scr==='otp2'){paint2();if(full)setTimeout(()=>{if(scr==='otp2'&&AUTH.otp.length===6)verify2();},250);return;}render();
-   if(full)setTimeout(()=>{if(scr!=='otp'||AUTH.otp.length!==6)return;if(AUTH.otp==='000000'){otpWrong();AUTH.err=true;AUTH.otp='';render();}else go('bio');},250);
+   if(full)setTimeout(()=>{if(scr!=='otp'||AUTH.otp.length!==6)return;if(AUTH.otp==='000000'){otpWrong();AUTH.err=true;AUTH.otp='';render();}else verified();},250);
    if(key==='pin'&&AUTH.pin.length===4){setTimeout(()=>{if(AUTH.pin==='0000'){AUTH.err=true;AUTH.pin='';render();}else finish();},250);}return;}
   const c=e.target.closest('[data-chk]');if(c){c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true');const all=[...el.querySelectorAll('[data-chk]')].every(b=>b.getAttribute('aria-pressed')==='true');el.querySelector('.au-sheet .au-cta').disabled=!all;return;}
   if(e.target.closest('[data-x="err"]')){AUTH.err=false;render();return;}
   if(e.target.closest('.au-scrim')){if(scr==='otp2'&&el.querySelector('.o2.ok'))return;go('login');return;}
   if(e.target.closest('[data-rs]')){if(AUTH.lock||otpLeft()||AUTH.rsN>=OTP_RESENDS)return;AUTH.rsN++;AUTH.rsAt=Date.now()+OTP_WAIT*1000;AUTH.otp='';AUTH.err=false;if(scr==='otp2')paint2();else render();return;}
   const g=e.target.closest('[data-go]');if(!g||g.disabled)return;const to=g.dataset.go;
-  if(to==='verify'){if(AUTH.otp==='000000'){AUTH.err=true;render();}else go('bio');return;}
+  if(to==='verify'){if(AUTH.otp==='000000'){AUTH.err=true;render();}else verified();return;}
   if(to==='enter'){finish();return;}
   if(to==='verify2'){verify2();return;}
   if(to==='otp'){otpReset();if(window.OTPV==='v2'){go('otp2');return;}}go(to);});
@@ -2740,7 +2748,21 @@ setTimeout(()=>{const lay=document.querySelector('#s07 .layer');if(!lay)return;c
  const ti=H.reduce((s,h)=>s+h.inv,0),tc=H.reduce((s,h)=>s+h.cur,0),pl=P('v-2zv4sqe7',132)[0],pp=P('v-v8o0gov',135)[0],[inv,cur]=P('vwqscufyr',190);
  const set=(e,v)=>{if(!e)return;e.textContent=v;};
  const paint=()=>{if(document.documentElement.dataset.user==='n1')return;set(pl,'₹'+r2(tc-ti));set(pp,'+'+((tc-ti)/ti*100).toFixed(2)+'%');set(inv,'₹'+r2(ti));set(cur,'₹'+r2(tc));};
- paint();addEventListener('minted-user',()=>setTimeout(paint,0));},60);
+ /* the P&L card's layout (user 2026-12-18): 12 in from the left and right, 16 from the top and bottom (card 16..344 x 92..222,
+    content 28..332 x 108..206) — title row with the Markets pill · the amount with its % tag 8 after it (placed from the
+    amount's own width, so it follows when the number changes) · Invested on the left, Current right-aligned on the right */
+ const q=(c,l,tt)=>[...lay.children].find(e=>e.classList.contains(c)&&parseFloat(e.style.left)===l&&parseFloat(e.style.top)===tt);
+ const flag=q('im',26,108),ttl=q('v30b1cn77',44,108),pill=q('uec0kbs4i',271,104),pillT=q('v-iw7myok',271,110),
+  amt=pl,tagB=q('u-r9zt6j1h',131,135),tagT=pp,[lI,lC]=P('v-8uql45kz',174),vI=inv,vC=cur;
+ const put=(e,css)=>{if(!e)return;Object.assign(e.style,css);if(e.dataset.otop!==undefined&&css.top)e.dataset.otop=parseFloat(css.top);};
+ const layoutSum=()=>{put(pill,{left:'271px',top:'108px'});put(pillT,{left:'271px',top:'114px'});put(flag,{left:'28px',top:'112px'});put(ttl,{left:'50px',top:'112px'});
+  put(amt,{left:'28px',top:'136px',width:'auto',whiteSpace:'nowrap'});
+  if(amt&&tagB&&tagT){const r=document.createRange();r.selectNodeContents(amt);const w=Math.ceil(r.getBoundingClientRect().width/((amt.getBoundingClientRect().width/amt.offsetWidth)||1))||94;
+   const x=28+w+8;put(tagB,{left:x+'px',top:'139px'});put(tagT,{left:(x+6)+'px',top:'139px'});}
+  put(lI,{left:'28px',top:'170px',width:'150px',textAlign:'left'});put(vI,{left:'28px',top:'186px',width:'150px',textAlign:'left'});
+  put(lC,{left:'182px',top:'170px',width:'150px',textAlign:'right'});put(vC,{left:'182px',top:'186px',width:'150px',textAlign:'right'});};
+ const paint2=()=>{paint();requestAnimationFrame(layoutSum);};
+ paint2();addEventListener('minted-user',()=>setTimeout(paint2,0));},60);
 /* Portfolio: Markets only (user, 2026-12-18) — no Futures tab and no Orders & History button in the tab row */
 (()=>{const bar=document.querySelector('#s07 .ptabs');if(!bar)return;bar.querySelectorAll('[data-ptab="fut"], .oh').forEach(e=>e.remove());
  /* one section only, so no tab: a plain "Your holdings" heading — no selected state, no underline, no divider */
