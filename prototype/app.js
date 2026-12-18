@@ -2569,10 +2569,10 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
    lay.style.height=(h0-hid)+'px';lay.dataset.h=h0-hid;window.HOME_TRIM=tr0+hid;};
   /* Options 1, 2, 3 and 5 are archived (user 2026-12-18): still built, not in the switch. Shown: Option 4 (the default) and
      Option 4 · Dotted (6). Add a number to SHOW to offer an archived option again. */
-  const SHOW=[[4,'Option 4'],[6,'Option 4 · Dotted']],DEF=4,KEY='mintedRefOpt2',get=()=>{try{const v=+localStorage.getItem(KEY);return SHOW.some(([n])=>n===v)?v:DEF}catch(e){return DEF}};
+  const SHOW=[[6,'Option 4 · Dotted']],DEF=6,   /* Option 4 archived too (user 2026-12-18): the dotted card is the Refer & Earn card */KEY='mintedRefOpt2',get=()=>{try{const v=+localStorage.getItem(KEY);return SHOW.some(([n])=>n===v)?v:DEF}catch(e){return DEF}};
   const w=document.createElement('div');w.className='upill ropill';w.setAttribute('role','group');w.setAttribute('aria-label','Refer & Earn option');
   w.innerHTML='<span class="ro-l">Refer &amp; Earn</span>'+SHOW.map(([n,l])=>`<button type="button" data-o="${n}" aria-label="${l}">${l}</button>`).join('');
-  window.mxDock(w);
+  if(SHOW.length>1)window.mxDock(w);   /* a single option needs no switch: the dock leaves it out */
   const set=n=>{apply(n);w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===n));try{localStorage.setItem(KEY,n)}catch(e){}};
   w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.o);
    const sc=document.querySelector('#s01 .scroll'),h=G[+b.dataset.o-1][0];if(sc&&h)sc.scrollTo({top:Math.max(0,top(h)-120),behavior:'smooth'});});
@@ -2627,9 +2627,11 @@ window.mxDock=(()=>{let d=null,placed=false;
   [0,300,1200].forEach(ms=>setTimeout(place,ms));};
  /* add a switch to the dock, above Restart */
  return el=>{if(!d)make();d.insertBefore(el,d.querySelector('.rspill'));place();};})();
-(()=>{const KEY='mintedUser',get=()=>{try{const v=localStorage.getItem(KEY);return v==='cs'||v==='pc'||v==='n1'?v:'new'}catch(e){return 'new'}};
+/* only New user and Existing user (n1) are offered (user 2026-12-18); CoinSwitch user (cs) and Portfolio cards (pc) are
+   archived — their code stays, a saved cs/pc choice falls back to New user */
+(()=>{const KEY='mintedUser',get=()=>{try{const v=localStorage.getItem(KEY);return v==='n1'?v:'new'}catch(e){return 'new'}};
  const p=document.createElement('div');p.className='upill';p.setAttribute('role','group');p.setAttribute('aria-label','Prototype user type');
- p.innerHTML='<button type="button" data-u="new">New user</button><button type="button" data-u="n1">New user 1</button><button type="button" data-u="cs">CoinSwitch user</button><button type="button" data-u="pc">Portfolio cards</button>';
+ p.innerHTML='<button type="button" data-u="new">New user</button><button type="button" data-u="n1">Existing user</button>';
  window.mxDock(p);
  const set=(u,first)=>{document.documentElement.dataset.user=u;p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   try{localStorage.setItem(KEY,u)}catch(e){}
