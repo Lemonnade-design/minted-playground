@@ -2763,6 +2763,7 @@ setTimeout(()=>{const lay=document.querySelector('#s07 .layer');if(!lay)return;c
  /* shown only once Home's Available coins card has scrolled up under the header (user 2026-12-18): while that card is on
     screen the balance is already there, so the pill stays hidden; it fades in when the card leaves, out when it's back */
  b.classList.add('cp-off');const sc=document.querySelector('#s01 .scroll'),HDR=80;   /* the top bar: Search ends at 68, + 12 */
- const check=()=>{const rc=document.querySelector('#s01 .rewardcard'),s=sc&&sc.getBoundingClientRect();if(!rc||!s)return;
+ const check=()=>{const rc=document.querySelector('#s01 .rewardcard'),s=sc&&sc.getBoundingClientRect();if(!rc||!s||!s.height||!rc.getBoundingClientRect().height)return;   /* Home not on screen: nothing to measure */
   const gone=rc.getBoundingClientRect().bottom<s.top+HDR;b.classList.toggle('cp-off',!gone);b.tabIndex=gone?0:-1;b.setAttribute('aria-hidden',String(!gone));};
- if(sc)sc.addEventListener('scroll',check,{passive:true});addEventListener('resize',check);[0,800,1600].forEach(ms=>setTimeout(check,ms));})();
+ if(sc)sc.addEventListener('scroll',check,{passive:true});addEventListener('resize',check);
+ {const s1=document.getElementById('s01');if(s1)new MutationObserver(()=>requestAnimationFrame(check)).observe(s1,{attributes:true,attributeFilter:['class','style']});}   /* re-check each time Home opens */[0,800,1600].forEach(ms=>setTimeout(check,ms));})();
