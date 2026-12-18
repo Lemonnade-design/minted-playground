@@ -2204,9 +2204,13 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
   addEventListener('message',on);host.appendChild(f);
   f._close=()=>on({source:f.contentWindow,data:{type:'minted-claim',to:'home'}});return f;}   /* the phone's Back (window.__mxBack) */
  window.authStart=(onDone)=>{try{sessionStorage.removeItem('mx-in')}catch(e){}let sk=false;try{sk=localStorage.getItem('kuber-skip-auth')==='1';}catch(e){}if(sk){clearTimeout(AUTH.t);el.hidden=true;try{sessionStorage.setItem('mx-in','1')}catch(e){}if(onDone)onDone();return;}AUTH.done=onDone;AUTH.num='';AUTH.otp='';AUTH.pin='';el.hidden=false;go('splash');clearTimeout(AUTH.t);AUTH.t=setTimeout(()=>smoothTo(AUTH.mode==='pin'?'pin':'login'),AUTH.splash==='s5'?5400:AUTH.splash==='s1'?4200:3000);};
- /* Restart (the switch dock, user 2026-12-18): the new-user claim flow again from its first page, Congratulations · Claim now, over Home */
- window.mxRestartClaim=()=>{clearTimeout(AUTH.t);try{sessionStorage.setItem('mx-in','1')}catch(e){}el.hidden=true;document.querySelectorAll('#device .claimfx').forEach(x=>x.remove());
-  stack=['s01'];show();claimFlow(el.parentElement,to=>{stack=[to==='portfolio'?'s07':'s01'];show();});};
+ /* Restart (the switch dock, user 2026-12-18): the whole new-user journey again from the Minted splash animation — splash →
+    sign-in → OTP → Congratulations (the claim flow) → Home. Any open page over the app closes first; the panel's "Skip to
+    Home" doesn't apply here, and the sign-in is the new-user (OTP) one, not the returning user's PIN */
+ window.mxRestartClaim=()=>{clearTimeout(AUTH.t);document.querySelectorAll('#device .claimfx').forEach(x=>x.remove());try{sessionStorage.removeItem('mx-in')}catch(e){}
+  stack=['s01'];show();AUTH.mode='otp';document.querySelectorAll('#aum [data-aum]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.aum==='otp'));
+  AUTH.done=null;AUTH.num='';AUTH.otp='';AUTH.pin='';AUTH.claim=false;el.hidden=false;go('splash');
+  AUTH.t=setTimeout(()=>smoothTo('login'),AUTH.splash==='s5'?5400:AUTH.splash==='s1'?4200:3000);};
  window.authSkipNow=()=>{clearTimeout(AUTH.t);try{sessionStorage.setItem('mx-in','1')}catch(e){}if(!el.hidden){el.hidden=true;stack=['s01'];show();}};
  window.authShow=s=>{clearTimeout(AUTH.t);AUTH.done=null;AUTH.otp='';AUTH.pin='';AUTH.num=s==='splash'||s==='login'?'':'9876543210';otpReset();el.hidden=false;still=true;go(s);still=false;};   // the preview's panel: open one sign-in step
  el.addEventListener('click',e=>{e.stopPropagation();const k=e.target.closest('[data-k]');
@@ -2606,7 +2610,7 @@ window.mxDock=(()=>{let d=null,placed=false;
   if(r.width&&r.right+G+d.offsetWidth<=innerWidth-8){d.classList.remove('top');d.style.left=(r.right+G)+'px';d.style.top=Math.max(8,r.top)+'px';}
   else{d.classList.add('top');d.style.left=Math.max(8,(innerWidth-d.offsetWidth)/2)+'px';d.style.top='8px';}};
  const make=()=>{d=document.createElement('div');d.className='pvdock';d.setAttribute('role','toolbar');d.setAttribute('aria-label','Prototype controls');
-  const rs=document.createElement('div');rs.className='upill rspill';rs.innerHTML='<button type="button" class="dk-nm" aria-label="Name screen before Congratulations"><i class="dk-sw" aria-hidden="true"></i>Name screen</button><button type="button" class="dk-rs" aria-label="Restart from Congratulations">↻ Restart</button>';
+  const rs=document.createElement('div');rs.className='upill rspill';rs.innerHTML='<button type="button" class="dk-nm" aria-label="Name screen before Congratulations"><i class="dk-sw" aria-hidden="true"></i>Name screen</button><button type="button" class="dk-rs" aria-label="Restart from the Minted splash">↻ Restart</button>';
   /* Name screen toggle (user 2026-12-18): off by default — the claim flow opens on Congratulations; on — "Enter your full name" first (claim/index.html reads mintedNameStep) */
   const nm=rs.querySelector('.dk-nm'),nmGet=()=>{try{return localStorage.getItem('mintedNameStep')==='1'}catch(e){return false}},nmPaint=()=>nm.setAttribute('aria-pressed',nmGet());nmPaint();
   nm.addEventListener('click',()=>{try{localStorage.setItem('mintedNameStep',nmGet()?'0':'1')}catch(e){}nmPaint();});
