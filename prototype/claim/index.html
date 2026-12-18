@@ -107,7 +107,7 @@ body{background: radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--l3-s
 .cf3{position: absolute;inset: 0px;pointer-events: none;z-index: 5}
 .gtxt{position: absolute;left: 0px;right: 0px;top: 404px;display: flex;flex-direction: column;align-items: center;text-align: center}
 .gtxt .k{text-transform: uppercase;font: var(--l3-text-heading-10);letter-spacing: var(--l3-letter-spacing-ai-caps);color: var(--up)}
-.gtxt h2{margin: var(--l3-spacing-12) 0 0;font: var(--l3-text-heading-36)}
+.gtxt h2{margin: var(--l3-spacing-12) 0 0;font: var(--l3-text-heading-20)}   /* "You got <stock>": L3 Heading 20 (user 2026-12-18; was Heading 36) */
 .gtxt h2 em{font-style: normal;color: var(--up)}
 .gtxt p{margin: var(--l3-spacing-08) 0 0;color: var(--ink2);font: var(--l3-text-description-18)}
 .nudge{position: absolute;left: 16px;right: 16px;bottom: 117px;display: flex;align-items: center;gap: var(--l3-spacing-12);padding: var(--l3-spacing-12);border-radius: var(--l3-radius-08);background: var(--s1);border: 1px solid var(--b1);box-shadow: var(--l3-shadow-elevation-medium)}
@@ -236,6 +236,10 @@ body.ftu #s-pick .xbk{visibility: hidden}
 .pt-line{justify-content:center}.pt-line>span:first-child,.pt-line>i,.pt-line #oIcon{display:none}
 /* Claim your reward subheading (user 2026-12-18): "Claim your free US market reward", L3 Label/14 in content-secondary (was a 12 px description line). #giftFrom is kept hidden: the script still writes to it */
 .pt-fine{font:var(--l3-text-label-14);color:var(--l3-content-secondary)}</style>
+<script>/* the dock's "Name screen" toggle (app.js · mxDock, user 2026-12-18), off by default: in the app the flow opens straight
+   on Congratulations, without the name screen showing first */
+try{if(new URLSearchParams(location.search).has('embed')&&localStorage.getItem('mintedNameStep')!=='1')document.documentElement.classList.add('noname')}catch(e){}</script>
+<style>html.noname #s-ob>:not(.ob-full){visibility:hidden}html.noname #s-ob .ob-full{opacity:1;pointer-events:auto;transition:none}</style>
 </head>
 <body data-user="new">
 <div class="stage"><div class="phone" id="phone">
@@ -256,7 +260,7 @@ body.ftu #s-pick .xbk{visibility: hidden}
    <div class="pt-pick" id="plist" role="radiogroup" aria-label="Stocks"></div>
   </div></div>
   <div class="obar">
-   <div class="ln2"><span>Balance: <b class="bal-c" role="text" aria-label="500 Mint Coins"><img src="/minted-playground/prototype/assets/coin-silver.png" alt="">500</b></span><span class="tds"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="6" cy="6" r="5"/><path d="M6 5.4v3M6 3.6v.1" stroke-linecap="round"/></svg>10% TDS applicable</span></div>
+   <div class="ln2"><span>Required: <b class="bal-c" role="text" aria-label="500 Mint Coins"><img src="/minted-playground/prototype/assets/coin-silver.png" alt="">500</b></span><span class="tds"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="6" cy="6" r="5"/><path d="M6 5.4v3M6 3.6v.1" stroke-linecap="round"/></svg>10% TDS applicable</span></div>
    <button class="obuy" id="buyBtn">Claim Tesla</button>
   </div>
  </section>
@@ -698,7 +702,7 @@ if(new URLSearchParams(location.search).has('embed')){
   $('#ofClaim').addEventListener('click',e=>{e.stopImmediatePropagation();back('home');},true);}
  const open=()=>{ob.classList.add('full');const f=$('#s-ob .ob-full'),a=$('#s-ob .oc:last-child').getBoundingClientRect(),r=f.getBoundingClientRect();
   setTimeout(()=>confetti('#1fb56f',f,(a.top+a.height/2-r.top)*f.clientHeight/r.height),450);};
- document.fonts&&document.fonts.ready?document.fonts.ready.then(()=>requestAnimationFrame(open)):requestAnimationFrame(open);
+ if(document.documentElement.classList.contains('noname'))document.fonts&&document.fonts.ready?document.fonts.ready.then(()=>requestAnimationFrame(open)):requestAnimationFrame(open);   /* name screen on: the user enters a name first */
 }
 </script>
 <script src="/minted-playground/prototype/share-sheet.js"></script>

@@ -272,6 +272,16 @@ body[data-user="cs"] #earned{padding: 16px 16px 16px 20px;gap: 16px}
   100% { opacity: 1; }
 }
 </style>
+<style>/* Refer & Earn (Know more) top: the sticky header and the hero panel behind it in L3 surface-primary (user 2026-12-18;
+   were #1C1F1E, surface-secondary, which read as a light grey on the black page) */
+.top.stk{background:var(--l3-surface-primary)}.hero.hv2{background-color:var(--l3-surface-primary)}</style>
+<style>/* Refer & Earn: the sticky bottom "Invite friends" (user 2026-12-18) — L3 primary (white: surface-inverted, content-inverted),
+   lg (48 tall, radius 12, Heading 16), on a solid page-colour band pinned to the bottom (was a see-through fade; its
+   colours came from /@l3 token files that don't exist on the published site, so the button showed blank) */
+html.embed #phone .emb-dock{background:var(--bg);padding:var(--l3-spacing-12) var(--l3-spacing-16) calc(var(--l3-spacing-16) + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--l3-border-light)}
+html.embed #phone .emb-dock .l3-btn{--btn-surface:var(--l3-surface-inverted);--btn-content:var(--l3-content-inverted);--btn-height:48px;--btn-radius:var(--l3-radius-12);--btn-font:var(--l3-text-heading-16);--btn-layer:transparent;
+ background-image:none;box-shadow:none}
+</style>
 </head>
 <body data-user="new">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></symbol></svg>
@@ -653,7 +663,7 @@ if(new URLSearchParams(location.search).has('embed')){
  {const hero=document.querySelector('.intro .wcta'),phone=document.getElementById('phone');
   if(hero&&phone){const dock=document.createElement('div');dock.className='emb-dock';
    /* the L3 Button, primary · lg (Lemonnade V3 tokens loaded below), with a trailing plane icon */
-   ['base','themes','typography','effects'].forEach(n=>{const l=document.createElement('link');l.rel='stylesheet';l.href='/@l3/tokens/generated/'+n+'.css';document.head.appendChild(l);});
+   /* (no /@l3 token files: they only exist on the dev server; the button uses this page's own L3 tokens, see .emb-dock below) */
    dock.innerHTML='<button type="button" class="l3-btn" data-variant="primary" data-size="lg" data-share>Invite friends<svg class="l3-btn-ic" viewBox="0 -960 960 960" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M176-183q-20 8-38-3.5T120-220v-180l320-80-320-80v-180q0-22 18-33.5t38-3.5l616 260q25 11 25 37t-25 37L176-183Z"/></svg></button>';
    phone.appendChild(dock);
    new IntersectionObserver(([e])=>{const past=!e.isIntersecting&&e.boundingClientRect.top<(e.rootBounds?e.rootBounds.top:0)+80;dock.classList.toggle('on',past);},{threshold:0,rootMargin:'-72px 0px 0px 0px'}).observe(hero);}}

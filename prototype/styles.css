@@ -2267,3 +2267,11 @@ ol button.on{background:var(--stage)}
 /* Asset pages (stock s04, ETF s12): no bookmark / watchlist icon in the header (user 2026-12-18). The icon stays in the
    markup (app.js places the info icon from it), only hidden. */
 #device svg.ic:has(> use[href="#i8ic6t"]){display:none}
+/* dock · Name screen toggle: a small L3-style switch before the label; on = brand green */
+.pvdock .dk-nm{display:inline-flex;align-items:center;gap:var(--l3-spacing-06)}
+.pvdock .dk-nm[aria-pressed]{background:transparent;color:var(--l3-content-secondary)}
+.pvdock .dk-nm[aria-pressed="true"]{color:var(--l3-content-primary)}
+.pvdock .dk-sw{position:relative;width:24px;height:14px;border-radius:999px;background:var(--l3-surface-tertiary);box-shadow:inset 0 0 0 1px var(--l3-border-intense);transition:background .2s}
+.pvdock .dk-sw::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--l3-content-secondary);transition:transform .2s,background .2s}
+.pvdock .dk-nm[aria-pressed="true"] .dk-sw{background:var(--l3-surface-accent-brand-default)}
+.pvdock .dk-nm[aria-pressed="true"] .dk-sw::after{transform:translateX(10px);background:var(--l3-static-white)}

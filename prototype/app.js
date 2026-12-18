@@ -202,7 +202,9 @@ const CAPS={Large:null,Mid:null,Small:null,Micro:null};
   const set=i=>{boxes.forEach((b,j)=>{b.className=j===i?'u-f1mq248m':'u-no2kw0qn';});texts.forEach((t,j)=>{t.classList.remove('v-6fx3e2wt','vv6p7ed6t','C');t.classList.add(j===i?'v-6fx3e2wt':'vv6p7ed6t');});onPick(keys[i]);};
   boxes.forEach((b,i)=>{const bt=document.createElement('button');bt.className='hs';bt.setAttribute('aria-label',texts[i]?texts[i].textContent:keys[i]);Object.assign(bt.style,{left:b.style.left,top:b.style.top,width:b.style.width,height:b.style.height,zIndex:7});bt.addEventListener('click',ev=>{ev.stopPropagation();set(i);});lay.appendChild(bt);});
   set(0);}
- chips(606.5,['watch','traded','gainers'],rows);
+ /* no Watchlist anywhere (user 2026-12-18): its chip goes, Most Traded and Top Gainers slide left into its place */
+ {const L=e=>parseFloat(e.style.left),row=kids().filter(e=>top(e)===606.5||top(e)===612.5),wl=row.filter(e=>L(e)<125);if(wl.length){const dx=L(row.find(e=>e.tagName==='DIV'&&L(e)>=125))-L(wl.find(e=>e.tagName==='DIV'));wl.forEach(e=>e.remove());row.filter(e=>L(e)>=125).forEach(e=>e.style.left=(L(e)-dx)+'px');}}
+ chips(606.5,['traded','gainers'],rows);
  chips(1066.5,['Large','Mid','Small','Micro'],cards);
  // keep tray shift working for the new containers
  lay.dataset.h=parseFloat(lay.dataset.h||lay.style.height);
@@ -263,7 +265,7 @@ $$('.hrow').forEach(r=>{if(r._drag)return;r._drag=1;let sx=0,sl=0,down=false,mov
  fb.insertAdjacentHTML('afterbegin',`<div class="blob" aria-hidden="true" style="left:0px;top:${t}px;width:360px;height:${840-t}px;background:var(--navfade)"></div>`);});
 
 /* --- Market: scrollable list, fixed header + tabs, every tab lists stocks --- */
-const MTABS=[['traded','Most Traded'],['watch','Watchlist'],['new','New'],['gainers','Top Gainers'],['losers','Top Losers']];
+const MTABS=[['traded','Most Traded'],['new','New']   /* no Watchlist (user 2026-12-18) */,['gainers','Top Gainers'],['losers','Top Losers']];
 const MLIST={watch:['TSLA','GOOGL','AAPL','NVDA','MSFT','META','NFLX','AMZN'],new:['PLTR','IONQ','ASTS','SOFI','RIVN'],
  traded:['NVDA','TSLA','AAPL','AMZN','PLTR','MSFT','META','GOOGL','AMD','NFLX','UBER','INTC'],
  gainers:()=>[...STOCKS].filter(s=>s.c>0).sort((a,b)=>b.c-a.c).map(s=>s.tk),losers:()=>[...STOCKS].filter(s=>s.c<0).sort((a,b)=>a.c-b.c).map(s=>s.tk)};
@@ -819,8 +821,8 @@ dev.addEventListener('click',e=>{
   const b=e.target.closest('[data-to]');
   if(b){const here=stack[stack.length-1];const sc=document.getElementById(here);
     if(OPS.includes(here)&&(b.dataset.to==='s06'||b.dataset.to==='s16')){if(!sc._ok){toast(sc._amt&&sc._amt.value?'Fix the amount to continue':'Enter an amount to continue');sc._amt&&sc._amt.focus();return;}placed();}
-    if(b.dataset.to==='s11'){marketTab('watch');go('s03');return;}
-    if(b.dataset.tm){marketTab({watch:'traded',traded:'traded',gainers:'gainers'}[window._tmKey]||'traded');go('s03');return;}
+    if(b.dataset.to==='s11'){marketTab('traded');go('s03');return;}   /* was the Watchlist tab, gone (user 2026-12-18) */
+    if(b.dataset.tm){marketTab({traded:'traded',gainers:'gainers'}[window._tmKey]||'traded');go('s03');return;}
     go(b.dataset.to);return;}
   if(e.target.closest('input'))return;
   dev.classList.add('flash');clearTimeout(dev._t);dev._t=setTimeout(()=>dev.classList.remove('flash'),450);});
@@ -2577,14 +2579,15 @@ window.__mxBack=()=>{const o=[...document.querySelectorAll('#device .claimfx:not
    floating dock just right of the phone (top-centre when there's no room beside it). Drag it anywhere by any part; a tap
    still switches. Once dragged it stays where it was put. */
 window.mxDock=(()=>{let d=null,placed=false;
- const GRIP='<span class="grip" aria-hidden="true"><svg viewBox="0 0 6 12" fill="currentColor"><circle cx="1.5" cy="2" r="1"/><circle cx="4.5" cy="2" r="1"/><circle cx="1.5" cy="6" r="1"/><circle cx="4.5" cy="6" r="1"/><circle cx="1.5" cy="10" r="1"/><circle cx="4.5" cy="10" r="1"/></svg></span>';
  const place=()=>{if(!d||placed)return;const ph=document.getElementById('phone')||document.getElementById('device');if(!ph)return;const r=ph.getBoundingClientRect(),G=20;
   if(r.width&&r.right+G+d.offsetWidth<=innerWidth-8){d.classList.remove('top');d.style.left=(r.right+G)+'px';d.style.top=Math.max(8,r.top)+'px';}
   else{d.classList.add('top');d.style.left=Math.max(8,(innerWidth-d.offsetWidth)/2)+'px';d.style.top='8px';}};
  const make=()=>{d=document.createElement('div');d.className='pvdock';d.setAttribute('role','toolbar');d.setAttribute('aria-label','Prototype controls');
-  d.innerHTML='<div class="upill dk-grip" title="Drag to move">'+GRIP+'<span class="dk-l">Prototype</span></div>';
-  const rs=document.createElement('div');rs.className='upill rspill';rs.innerHTML='<button type="button" class="dk-rs" aria-label="Restart from Congratulations">↻ Restart</button>';
-  rs.querySelector('button').addEventListener('click',()=>{if(window.mxRestartClaim)window.mxRestartClaim();});
+  const rs=document.createElement('div');rs.className='upill rspill';rs.innerHTML='<button type="button" class="dk-nm" aria-label="Name screen before Congratulations"><i class="dk-sw" aria-hidden="true"></i>Name screen</button><button type="button" class="dk-rs" aria-label="Restart from Congratulations">↻ Restart</button>';
+  /* Name screen toggle (user 2026-12-18): off by default — the claim flow opens on Congratulations; on — "Enter your full name" first (claim/index.html reads mintedNameStep) */
+  const nm=rs.querySelector('.dk-nm'),nmGet=()=>{try{return localStorage.getItem('mintedNameStep')==='1'}catch(e){return false}},nmPaint=()=>nm.setAttribute('aria-pressed',nmGet());nmPaint();
+  nm.addEventListener('click',()=>{try{localStorage.setItem('mintedNameStep',nmGet()?'0':'1')}catch(e){}nmPaint();});
+  rs.querySelector('.dk-rs').addEventListener('click',()=>{if(window.mxRestartClaim)window.mxRestartClaim();});
   d.appendChild(rs);document.body.appendChild(d);
   let sx,sy,ox,oy,down=false,moved=false,dragAt=0;
   d.addEventListener('pointerdown',e=>{down=true;moved=false;const r=d.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;});
