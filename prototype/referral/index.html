@@ -926,6 +926,9 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
 <style>/* Sign-up bonus row (user 2026-12-18): a gift in place of the coin — the bonus is for downloading the app. Figma "Referral
    Program" 4911:22444 (Gift · for you, 79 x 87), at 36 x 39.5 (user 2026-12-18; was 30 x 33), centred on the two text lines beside it */
 .av.coin.gift .gf{left:0;top:-9.7px;width:36px;height:39.5px;object-fit:contain}   /* on the text's centre line: the icon slot itself sits 8 below it (user 2026-12-18) */</style>
+<style>/* Your Mint Coins, no referrals yet (user 2026-12-18): no "Your Referrals" heading over the empty state, and the empty state
+   sits lower — 96 from the card above (it was 24 under the heading, about 82 from the card) */
+.refs-title:has(+ #refRows .refs-none){display:none}#refRows .refs-none{padding-top:96px}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
