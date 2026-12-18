@@ -1,0 +1,20 @@
+{
+  "id": "portfolio",
+  "title": "Portfolio",
+  "description": "The Portfolio tab: US markets P&L, holdings and futures positions, empty state, orders and history.",
+  "designSystem": {
+    "name": "Lemonnade V3 (L3)",
+    "commit": "cdf73c6",
+    "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
+  },
+  "prototype": {
+    "flow": "https://lemonnade-design.github.io/minted/#/portfolio",
+    "screen": "https://lemonnade-design.github.io/minted/#/<screen-id>"
+  },
+  "screens": [],
+  "files": [
+    "src/flows/portfolio/README.md",
+    "src/flows/portfolio/index.tsx"
+  ],
+  "shared": []
+}

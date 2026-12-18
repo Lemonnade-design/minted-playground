@@ -1,0 +1,39 @@
+# Flow: Options (`options`)
+
+> One self-contained file for converting this flow to another platform. Read https://lemonnade-design.github.io/minted/CONVERT.md first. Design system: Lemonnade V3 @ `cdf73c6` (components, tokens and rules: https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt).
+
+The Options tab.
+
+Prototype: https://lemonnade-design.github.io/minted/#/options · machine-readable: https://lemonnade-design.github.io/minted/flows/options.json
+
+## Screens
+
+| Id | Screen | Figma | Taps go to | Note |
+|---|---|---|---|---|
+
+## Spec (README.md)
+
+
+> Not converted yet — see FLOWS.md.
+
+
+## Source — this flow
+
+### `src/flows/options/index.tsx`
+
+```tsx
+import type { Flow } from '../types'
+
+// Not converted yet — see FLOWS.md and /convert-flow.
+export const options: Flow = {
+  id: 'options',
+  title: 'Options',
+  description: 'The Options tab.',
+  figmaFile: '',
+  screens: [],
+}
+```
+
+## Source — shared app parts it uses
+
+None.

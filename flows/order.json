@@ -1,0 +1,20 @@
+{
+  "id": "order",
+  "title": "Order",
+  "description": "Order pads (buy, sell, limit, SIP), leverage acknowledgement and quiz, processing, placed and failed.",
+  "designSystem": {
+    "name": "Lemonnade V3 (L3)",
+    "commit": "cdf73c6",
+    "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
+  },
+  "prototype": {
+    "flow": "https://lemonnade-design.github.io/minted/#/order",
+    "screen": "https://lemonnade-design.github.io/minted/#/<screen-id>"
+  },
+  "screens": [],
+  "files": [
+    "src/flows/order/README.md",
+    "src/flows/order/index.tsx"
+  ],
+  "shared": []
+}

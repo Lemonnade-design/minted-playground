@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en" data-product="kuber" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minted referral program</title>
+<meta name="claude:search" content="Interactive phone prototype of a fintech app's referral waitlist in a dark theme. One screen shows a silver coin beside the total coins earned with a redeem button, a three-step how-it-works rail, rank and friends joined, launch steps and FAQs, plus a leaderboard screen with a top-500 lucky draw and a Mint Coins screen with the sign-up bonus and referrals, and a redeem flow to pick a US stock worth 500 coins that shows the coins converting into the chosen stock, ending in a confetti congratulations screen and a portfolio of redeemed stocks. Also called invite-friends screen or rewards waitlist mockup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- font loads without blocking the page, so it still opens fast offline -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preload" as="image" href="img/wall.png">
+<link rel="preload" as="image" href="img/coin.png">
+<link rel="stylesheet" href="kuber-tokens.css">
+<style>
+/* Theme: Lemonnade V3 Kuber dark (kuber-tokens.css, set by data-product="kuber" data-mode="dark" on <html>).
+   Colours, text styles and corner radii come only from --l3-* tokens. Stock logos and the WhatsApp mark
+   keep their own brand colours; coin, medal and stock-chip metal shading uses the base neutral ramp
+   (allowed for artwork only). */
+:root{
+ --bg:var(--l3-surface-default);--s1:var(--l3-surface-primary);--s2:var(--l3-surface-secondary);--s3:var(--l3-surface-tertiary);
+ --b1:var(--l3-border-light);--b2:var(--l3-border-intense);
+ --ink:var(--l3-content-primary);--ink2:var(--l3-content-secondary);--ink3:var(--l3-content-tertiary);--dis:var(--l3-border-light);
+ --up:var(--l3-content-accent-brand-default);--ok:var(--l3-surface-accent-brand-default);--mint:var(--l3-content-accent-brand-default);
+ --brand:var(--l3-surface-accent-brand-default)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg)}
+body{color:var(--ink);font:var(--l3-text-description-14);overflow:hidden;display:grid;place-items:center}
+img{display:block}
+button,a{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--up);outline-offset:2px;border-radius:var(--l3-radius-08)}
+.phone{position:relative;width:100%;max-width:420px;height:100dvh;overflow:hidden;background:var(--bg)}
+.sbar{display:none}
+@media (min-width:520px) and (min-height:720px){
+ body{background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--l3-surface-accent-brand-light) 60%,var(--l3-surface-default)),var(--l3-surface-default) 70%)}
+ .phone{width:360px;height:min(800px,calc(100dvh - 40px));border-radius:var(--l3-radius-32);border:1px solid var(--b1);box-shadow:0 30px 80px color-mix(in srgb,var(--l3-static-black) 70%,transparent)}
+ .sbar{display:block;position:absolute;top:0;left:0;z-index:8;pointer-events:none}}
+.screen{position:absolute;inset:0;background:var(--bg);transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.screen.off-r{transform:translateX(100%);pointer-events:none}
+.screen.off-l{transform:translateX(-28%);opacity:.4;pointer-events:none}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.col{position:relative;width:360px;margin:0 auto}
+/* on a real phone the 360px design scales to the full screen width */
+@media (max-width:519px){.col{zoom:calc(100vw / 360px)}.phone{max-width:none}}
+
+/* L3 text styles */
+.h16{font:var(--l3-text-heading-16)}
+.d12{font:var(--l3-text-description-12);color:var(--ink2)}
+.l12{font:var(--l3-text-label-12)}
+.l14{font:var(--l3-text-label-14)}
+.up{color:var(--up)}
+.sec{display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-04);text-align:center;width:100%}
+.sec .t{display:flex;align-items:center;gap:var(--l3-spacing-12)}
+.sec .t i{width:32px;height:1.5px;border-radius:1px;background:linear-gradient(90deg,var(--l3-gradient-stop-0-accent-brand-default),color-mix(in srgb,var(--l3-surface-accent-brand-default) 90%,transparent))}
+.sec .t i:last-child{transform:scaleX(-1)}
+.chev{width:20px;height:20px;flex:none;color:var(--ink2)}
+.divider{height:1px;margin:0 var(--l3-spacing-16);background:linear-gradient(90deg,var(--l3-gradient-stop-0-border-intense),var(--b2) 20%,var(--b2) 80%,var(--l3-gradient-stop-0-border-intense))}
+.box{width:100%;border:1px solid var(--b2);border-radius:var(--l3-radius-12)}
+
+/* header + hero */
+.top{display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 var(--l3-spacing-16);margin-top:var(--l3-spacing-32)}
+.hr{display:flex;align-items:center;gap:var(--l3-spacing-08)}
+/* hero v2: status line, coin hero image, heading, coins-earned row */
+.hv2 .top{margin-top:var(--l3-spacing-24)}
+.hero.hv2{border-radius:0 0 var(--l3-radius-32) var(--l3-radius-32);padding-bottom:var(--l3-spacing-16)}
+.status{display:flex;align-items:center;justify-content:center;gap:var(--l3-spacing-08);margin-top:var(--l3-spacing-16);font:var(--l3-text-label-12);color:var(--ink2)}
+.status b{position:relative;width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.status b::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--mint);opacity:0;animation:stping 2s ease-out infinite}
+@keyframes stping{0%{transform:scale(.5);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+.coinhero{position:relative;height:164px;display:grid;place-items:center;margin-top:var(--l3-spacing-04)}
+.coinhero::before{content:"";position:absolute;left:50%;top:50%;width:190px;height:160px;transform:translate(-50%,-46%);border-radius:50%;
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--l3-surface-accent-brand-default) 34%,transparent),transparent);filter:blur(6px);pointer-events:none}
+/* faint dot grid behind the coin, fading out from the middle */
+.coinhero::after{content:"";position:absolute;inset:-8px 0 -4px;pointer-events:none;
+ background:radial-gradient(circle,color-mix(in srgb,var(--l3-base-hue-brand-cskuber-200) 40%,transparent) 0.8px,transparent 1.3px) 0 0/10px 10px;
+ -webkit-mask:radial-gradient(ellipse 58% 60% at 50% 52%,#000,transparent);mask:radial-gradient(ellipse 58% 60% at 50% 52%,#000,transparent)}
+.coinhero::before{width:280px;height:170px}
+.wl.big{z-index:1;position:relative;left:auto;top:auto;width:168px;height:168px;filter:drop-shadow(0 14px 18px color-mix(in srgb,var(--l3-static-black) 45%,transparent))}
+.wl.big .stok{width:116px;height:116px}
+.hv2 .intro{padding-top:0}
+.earn2{display:flex;align-items:center;justify-content:space-between;gap:var(--l3-spacing-12);margin:var(--l3-spacing-08) var(--l3-spacing-16) 0;padding:var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-16);
+ border-radius:var(--l3-radius-16);background:var(--s3);border:1px solid var(--b1)}
+.e2n{font:var(--l3-text-heading-20);color:var(--ink);font-variant-numeric:tabular-nums}
+.e2k{margin-top:2px;font:var(--l3-text-description-12);color:var(--ink2)}
+.wb.e2b{height:36px;padding:0 var(--l3-spacing-16);font:var(--l3-text-label-14)}
+@media (prefers-reduced-motion:reduce){.status b::after{animation:none}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-12);width:100%}
+.restart.ext{display:none}
+@media (min-width:520px) and (min-height:720px){.restart.ext{display:inline-flex}.phone{height:min(800px,calc(100dvh - 86px))!important}}
+.restart{display:inline-flex;align-items:center;gap:var(--l3-spacing-04);height:32px;padding:0 var(--l3-spacing-12) 0 var(--l3-spacing-08);border-radius:var(--l3-radius-full);border:1px solid var(--b2);background:var(--s1);color:var(--ink2);font:var(--l3-text-label-12)}
+.restart:hover{color:var(--ink)}
+.restart:active{transform:scale(.96)}
+.hero .avatar{background:var(--s3)}
+.avatar{width:40px;height:40px;border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b1);display:grid;place-items:center;font-weight:var(--l3-font-weight-650)}
+.intro{display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-12);padding:var(--l3-spacing-16) var(--l3-spacing-16) var(--l3-spacing-16);text-align:center;position:relative;z-index:1}
+.pill{display:flex;align-items:center;gap:var(--l3-spacing-04);padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-full);background:var(--l3-surface-accent-brand-light);border:1px solid var(--l3-border-accent-brand-light);color:var(--mint);font:var(--l3-text-description-12)}
+.pill b{width:5px;height:5px;border-radius:50%;background:var(--mint)}
+.intro h1{margin:0;font:var(--l3-text-heading-24);color:var(--ink)}
+.intro p{margin:var(--l3-spacing-08) 0 0;font:var(--l3-text-label-12);color:var(--ink)}
+.intro p em{font-style:normal;color:var(--mint)}
+/* hero panel: secondary surface */
+.hero{position:relative;padding:0 0 var(--l3-spacing-24);overflow:hidden;isolation:isolate;background:var(--l3-surface-secondary)}
+/* compact balance: coin beside the total instead of a big centre illustration */
+/* settled state: a raised L3 card (surface-secondary + border-intense, radius-12, content 12 from the edge) 16 in from the screen edge */
+/* balance card, after the "Wallet" reference: a black outer card (title, subtitle, pill button,
+   a faint blue light beam) holding an inset royal-blue card (two circles, the big figure, its label).
+   Measured from the reference (449px wide) and scaled to the 328px card; text kept at readable sizes */
+.earned{position:relative;height:205px;margin:var(--l3-spacing-08) var(--l3-spacing-16) 0}
+.wc{position:absolute;inset:0;border-radius:var(--l3-radius-16);background:var(--l3-static-black);overflow:hidden;isolation:isolate;
+ box-shadow:0 0 0 1px color-mix(in srgb,var(--l3-static-white) 9%,transparent),0 18px 40px -12px color-mix(in srgb,var(--l3-static-black) 80%,transparent)}
+/* the soft blue beam falling across the top of the black card */
+.wc::before{content:"";position:absolute;left:52%;bottom:-40px;width:46px;height:150px;transform:rotate(-28deg);border-radius:50%;
+ background:linear-gradient(0deg,color-mix(in srgb,var(--l3-base-hue-brand-cskuber-500) 55%,transparent),color-mix(in srgb,var(--l3-base-hue-brand-cskuber-700) 35%,transparent) 55%,transparent);filter:blur(14px);opacity:.9;z-index:-1}
+.wh{position:absolute;left:var(--l3-spacing-16);right:var(--l3-spacing-16);bottom:var(--l3-spacing-12);display:flex;align-items:center;justify-content:space-between;gap:var(--l3-spacing-12);height:36px}
+.wt{display:block;width:81px;height:20px}
+/* pill button: blue gradient, lit top edge */
+.wb{flex:none;height:28px;padding:0 var(--l3-spacing-12);border-radius:var(--l3-radius-full);
+ background:linear-gradient(90deg,var(--l3-base-hue-brand-cskuber-700),var(--l3-surface-accent-brand-default));color:var(--l3-button-brand-content);font:var(--l3-text-description-12);font-weight:var(--l3-font-weight-500);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--l3-static-white) 30%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--l3-static-white) 14%,transparent),0 2px 8px color-mix(in srgb,var(--l3-surface-accent-brand-default) 35%,transparent);
+ transition:transform var(--l3-motion-duration-short) var(--l3-motion-easing-standard)}
+.wb:active{transform:scale(var(--l3-motion-scale-press-default))}
+.wb[disabled]{background:linear-gradient(90deg,color-mix(in srgb,var(--l3-base-hue-brand-cskuber-800) 70%,var(--l3-static-black)),color-mix(in srgb,var(--l3-base-hue-brand-cskuber-700) 60%,var(--l3-static-black)));color:var(--l3-button-brand-content-disabled);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--l3-static-white) 10%,transparent);transform:none;cursor:default}
+/* the inset blue card */
+.wi{position:absolute;left:var(--l3-spacing-04);right:var(--l3-spacing-04);top:var(--l3-spacing-04);height:140px;border-radius:var(--l3-radius-12);overflow:hidden;
+ /* vector field (img/wallet-field.svg): smooth shapes traced from the reference's wave, no grain */
+ background:url(img/wallet-field.svg) center/100% 100% no-repeat;
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--l3-static-white) 22%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--l3-static-white) 8%,transparent)}
+.wl,.wv{z-index:1}
+/* one Three.js stock coin (coin3d.js) that flips to the next stock; a flat token shows until it loads */
+.wl{position:absolute;left:6px;top:6px;width:44px;height:44px;display:grid;place-items:center;filter:drop-shadow(0 3px 4px color-mix(in srgb,var(--l3-static-black) 40%,transparent))}
+.wl .stok{width:32px;height:32px;box-shadow:none}
+.wl canvas{display:block}
+.wv{position:absolute;left:var(--l3-spacing-12);bottom:var(--l3-spacing-12);right:var(--l3-spacing-12)}
+.wn{font:var(--l3-text-heading-24);color:var(--l3-content-primary);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wn span{color:var(--l3-content-accent-brand-default)}
+.wk{font:var(--l3-text-description-12);color:var(--l3-content-primary);margin-top:2px}
+
+/* redeem sheet */
+.scrim{position:absolute;inset:0;z-index:11;background:color-mix(in srgb,var(--l3-static-black) 60%,transparent);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:12;background:var(--s1);border-top:1px solid var(--b2);border-radius:var(--l3-radius-24) var(--l3-radius-24) 0 0;padding:var(--l3-spacing-08) var(--l3-spacing-16) calc(var(--l3-spacing-16) + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .hd{width:36px;height:4px;border-radius:var(--l3-radius-02);background:var(--s3);margin:0 auto var(--l3-spacing-16)}
+.sheet h3{margin:0 0 var(--l3-spacing-04);font:var(--l3-text-heading-18)}
+.sheet .lines{margin:var(--l3-spacing-16) 0;border:1px solid var(--b2);border-radius:var(--l3-radius-12);padding:var(--l3-spacing-04) var(--l3-spacing-16)}
+.sheet .ln{display:flex;justify-content:space-between;align-items:center;padding:var(--l3-spacing-08) 0;font:var(--l3-text-description-14)}
+.sheet .ln + .ln{border-top:1px solid var(--dis)}
+.sheet .ln span:first-child{color:var(--ink2)}
+.sheet .ln b{font-weight:var(--l3-font-weight-750)}
+.sheet .go{width:100%}
+
+/* sections */
+.sect{padding:var(--l3-spacing-24) var(--l3-spacing-16);display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-24)}
+.sect.g16{gap:var(--l3-spacing-16)}
+.steps{width:320px;display:flex;flex-direction:column;gap:var(--l3-spacing-04)}
+.step{display:flex;gap:var(--l3-spacing-12);height:40px}
+.rail{display:flex;flex-direction:column;align-items:center;width:28px}
+.num{width:28px;height:28px;border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b2);display:grid;place-items:center;font:var(--l3-text-label-12);flex:none}
+.rail i{width:1px;height:20px;background:var(--b2)}
+.step .st{flex:1;display:flex;justify-content:space-between;align-items:center;height:28px;white-space:nowrap}
+.step .st span:last-child{color:var(--ink2)}
+.step .st span.up:last-child{color:var(--up);font-weight:var(--l3-font-weight-650)}
+.step:last-child .st{height:40px}
+.step:last-child .rail{padding-top:var(--l3-spacing-04)}
+.card{border:1px solid var(--b1);border-radius:var(--l3-radius-12);padding:var(--l3-spacing-16);display:flex;flex-direction:column;gap:var(--l3-spacing-12);width:100%;
+ background:radial-gradient(229.6px 227.7px at 100% 0,color-mix(in srgb,var(--l3-surface-accent-brand-default) 10%,transparent),var(--l3-gradient-stop-0-accent-brand-default)),var(--s2)}
+.row{display:flex;align-items:center;gap:var(--l3-spacing-12);width:100%;text-align:left}
+.row img.ic{width:36px;height:36px;flex:none}
+.row .tx{flex:1;display:flex;align-items:center;gap:var(--l3-spacing-04);white-space:nowrap}
+.card .sep{height:1px;background:var(--dis)}
+.prizes{position:relative;height:167px;border-width:.91px}
+.prizes .row3{position:absolute;left:50%;top:43px;transform:translateX(-50%);display:flex;gap:var(--l3-spacing-24);align-items:flex-end}
+.prize{display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-12);text-align:center}
+.prize b{display:block;white-space:nowrap;font:var(--l3-text-label-10)}
+.prize span{display:block;font:var(--l3-text-description-10);color:var(--ink2)}
+.note{display:flex;align-items:center;gap:var(--l3-spacing-04);font:var(--l3-text-description-12);white-space:nowrap}
+.note b{font-weight:var(--l3-font-weight-650);color:var(--up)}
+.inchip{display:inline-flex;align-items:center;gap:var(--l3-spacing-04);padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-full);background:color-mix(in srgb,var(--l3-surface-accent-brand-default) 14%,transparent);border:1px solid color-mix(in srgb,var(--l3-surface-accent-brand-default) 40%,transparent);color:var(--mint);font:var(--l3-text-label-12)}
+.faqs{padding:var(--l3-spacing-24) var(--l3-spacing-16) 160px;display:flex;flex-direction:column;gap:0}
+.faqs>.h16{margin-bottom:var(--l3-spacing-04)}
+.faq{border-bottom:1px solid var(--b1);overflow:hidden}
+.faq:last-child{border-bottom:0}
+.faq button{display:flex;align-items:center;gap:var(--l3-spacing-12);width:100%;padding:var(--l3-spacing-16) 0;text-align:left}
+.faq button span{flex:1}
+.faq svg{width:20px;height:20px;flex:none;color:var(--ink2);transition:transform .25s}
+.faq.open svg{transform:rotate(180deg)}
+.faq .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.faq.open .ans{grid-template-rows:1fr}
+.faq .ans > div{overflow:hidden;padding:0 var(--l3-spacing-32) 0 0;font:var(--l3-text-description-12);color:var(--ink2)}
+.faq.open .ans > div{padding-bottom:var(--l3-spacing-16);margin-top:calc(-1 * var(--l3-spacing-08))}
+
+/* sub-screen header */
+.hdr{position:sticky;top:0;z-index:5;height:80px;background:var(--bg)}
+.hdr .in{position:absolute;left:20px;right:20px;top:43px;height:22px;display:flex;justify-content:space-between;align-items:center}
+.hdr .bk{width:44px;height:44px;margin-left:calc(-1 * var(--l3-spacing-12));display:grid;place-items:center}
+.sub{padding:var(--l3-spacing-12) var(--l3-spacing-16) 160px}
+
+/* leaderboard */
+.lb{border:1px solid var(--b1);border-radius:var(--l3-radius-12);background:linear-gradient(var(--s1),var(--bg));padding:var(--l3-spacing-04) var(--l3-spacing-08) var(--l3-spacing-12);display:flex;flex-direction:column;gap:var(--l3-spacing-16)}
+.lb .head{display:flex;gap:var(--l3-spacing-08);padding:var(--l3-spacing-08) var(--l3-spacing-12) var(--l3-spacing-04);font:var(--l3-text-label-12);color:var(--ink2)}
+.lb .head span:nth-child(2){flex:1}
+.lb .sepg{height:1px;margin-top:var(--l3-spacing-04);background:linear-gradient(90deg,var(--l3-gradient-stop-0-accent-brand-default),color-mix(in srgb,var(--l3-surface-accent-brand-default) 35%,transparent),var(--l3-gradient-stop-0-accent-brand-default))}
+.lb .rows{display:flex;flex-direction:column;gap:var(--l3-spacing-16)}
+.lr{display:flex;align-items:center;gap:var(--l3-spacing-08);padding:var(--l3-spacing-08) var(--l3-spacing-12);background:var(--s1);border:1px solid var(--b1);border-radius:var(--l3-radius-16)}
+.medal{width:28px;height:28px;border-radius:var(--l3-radius-full);flex:none;display:grid;place-items:center;font:var(--l3-text-heading-12);color:var(--l3-content-inverted)}
+.m1{background:radial-gradient(circle,var(--l3-extra-gold-900),var(--l3-extra-gold-800) 25%,var(--l3-extra-gold-700) 50%,var(--l3-extra-gold-600) 75%,var(--l3-extra-gold-600));box-shadow:0 0 12px -3px color-mix(in srgb,var(--l3-extra-gold-600) 50%,transparent)}
+.m2{background:radial-gradient(circle,var(--l3-base-neutral-white-base),var(--l3-base-neutral-sage-300))}
+.m3{background:radial-gradient(circle,var(--l3-base-hue-tangerine-100),var(--l3-base-hue-tangerine-200) 50%,var(--l3-base-hue-tangerine-300))}
+.mn{background:var(--s2);border:1px solid var(--b2);color:var(--ink);font:var(--l3-text-label-14)}
+.lr .nm{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04);white-space:nowrap}
+.lr .nm small{font:var(--l3-text-description-12);color:var(--ink2)}
+.lr .nm small.gold{color:var(--l3-extra-gold-600)}
+.lr .pts{font:var(--l3-text-heading-16);white-space:nowrap}
+.yr{position:relative;height:16px;text-align:center;font:var(--l3-text-label-12);color:var(--up)}
+.yr::before,.yr::after{content:"";position:absolute;top:8px;width:20.84%;height:1px;background:linear-gradient(90deg,var(--l3-gradient-stop-0-accent-brand-default),color-mix(in srgb,var(--l3-surface-accent-brand-default) 70%,transparent),var(--l3-gradient-stop-0-accent-brand-default))}
+.yr::before{left:9.72%}.yr::after{left:69.44%}
+.yr i{display:inline-block;width:5px;height:5px;background:var(--up);transform:rotate(45deg);border-radius:.5px;margin:0 var(--l3-spacing-12);vertical-align:2px}
+.me{position:relative;overflow:hidden;display:flex;align-items:center;gap:var(--l3-spacing-16);padding:var(--l3-spacing-08) var(--l3-spacing-12);background:var(--s1);border:1px solid var(--l3-border-accent-brand-light);border-radius:var(--l3-radius-12);margin-top:var(--l3-spacing-12)}
+.me::before{content:"";position:absolute;left:-71px;top:-71px;width:200px;height:140px;background:radial-gradient(ellipse,color-mix(in srgb,var(--l3-surface-accent-brand-default) 35%,transparent),transparent 65%);pointer-events:none}
+.me > *{position:relative}
+.pill2{padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b2);font:var(--l3-text-heading-14)}
+.me .pts{font:var(--l3-text-heading-14);color:var(--up)}
+
+/* referrals */
+.fs{position:relative;overflow:hidden;background:var(--s1);border:1px solid var(--b2);border-radius:var(--l3-radius-16);padding:var(--l3-spacing-16);display:flex;flex-direction:column;gap:var(--l3-spacing-12)}
+.fs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 130% at 0% 0%,color-mix(in srgb,var(--l3-surface-accent-brand-default) 20%,transparent) 0%,color-mix(in srgb,var(--l3-surface-accent-brand-default) 8%,transparent) 35%,var(--l3-gradient-stop-0-accent-brand-default) 70%),linear-gradient(160deg,color-mix(in srgb,var(--l3-surface-accent-brand-default) 6%,transparent),var(--l3-gradient-stop-0-accent-brand-default) 60%)}
+.fs > *{position:relative}
+.fk{font:var(--l3-text-label-12);color:var(--ink2)}
+.fv{margin-top:var(--l3-spacing-04);font:var(--l3-text-heading-32);font-variant-numeric:tabular-nums;color:var(--ink)}
+.fhd{display:flex;justify-content:space-between;align-items:center}
+.fcoin{position:relative;width:52px;height:52px;flex:none}
+.fcoin::after{content:"";position:absolute;left:8px;right:8px;bottom:-6px;height:8px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--l3-static-black) 60%,transparent),transparent)}
+.ffl{position:absolute;inset:0}
+.fcoin .fb{position:absolute;left:-10.4px;top:-6.07px;width:72.8px;height:72.8px;max-width:none}
+.ffc{position:absolute;left:5.6px;top:5.6px;width:48.8px;height:48.8px;border-radius:50%;overflow:hidden;opacity:0;box-shadow:0 0 0 1px var(--l3-base-neutral-sage-300),0 0 0 1.8px color-mix(in srgb,var(--l3-static-black) 25%,transparent),inset 0 1px 2px color-mix(in srgb,var(--l3-static-black) 35%,transparent),inset 0 -3px 6px color-mix(in srgb,var(--l3-static-black) 18%,transparent)}
+.ffc.on{opacity:1}
+.fcoin .shine{position:absolute;inset:0;border-radius:50%;overflow:hidden;pointer-events:none}
+.fcoin .shine::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,color-mix(in srgb,var(--l3-static-white) 40%,transparent) 50%,transparent 62%);background-size:260% 100%;animation:shine 6s 1s infinite}
+.psub{margin-top:var(--l3-spacing-04);font:var(--l3-text-description-12);color:var(--ink3)}
+.pstk{display:flex;align-items:center;padding-right:var(--l3-spacing-04)}
+.pstk .stok{width:38px;height:38px;margin-left:calc(-1 * var(--l3-spacing-12));box-shadow:0 0 0 2px var(--s1),0 4px 10px color-mix(in srgb,var(--l3-static-black) 50%,transparent)}
+.pstk .stok:first-child{margin-left:0}
+.fsep{height:1px;background:var(--l3-border-light)}
+.flg{display:flex;flex-direction:column;gap:var(--l3-spacing-08)}
+.fl3{display:flex;align-items:baseline;justify-content:space-between;gap:var(--l3-spacing-08);font:var(--l3-text-description-14)}
+.fl3 .lt{color:var(--ink2);display:flex;align-items:baseline;gap:var(--l3-spacing-04)}
+.fl3 .lt em{font-style:normal;color:var(--ink3)}
+.fl3 b{font-weight:var(--l3-font-weight-650);color:var(--ink);font-variant-numeric:tabular-nums}
+.fs .top2{display:flex;justify-content:space-between;align-items:center}
+.fs .cnt{display:flex;align-items:baseline;gap:var(--l3-spacing-08);white-space:nowrap}
+.fs .cnt b{font:var(--l3-text-heading-36)}
+.fs .cnt span{font:var(--l3-text-label-14);color:var(--ink2)}
+.avs{display:flex}
+.avs i{width:24px;height:24px;border-radius:var(--l3-radius-full);border:1.5px solid var(--s1);margin-right:calc(-1 * var(--l3-spacing-04));display:grid;place-items:center;font-style:normal;font:var(--l3-text-label-10);color:var(--l3-content-inverted)}
+.avs i:last-child{margin-right:0;background:var(--s2);color:var(--ink)}
+.fs .info{display:flex;gap:var(--l3-spacing-04);font:var(--l3-text-description-12);color:var(--ink2)}
+.fs .info svg{flex:none;margin-top:var(--l3-spacing-04)}
+.hinfo{margin-left:auto;align-self:flex-start;padding:2px;background:none;border:0;color:var(--ink2);display:grid}
+.ps5p{position:relative;display:block;padding-bottom:8px}.ps5p img{position:relative;z-index:1;filter:brightness(.62) saturate(.8)}.ps5p::after{content:"";position:absolute;left:50%;bottom:0;width:70px;height:14px;margin-left:-35px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#505251,#262727 75%);box-shadow:inset 0 1px 0 #ffffff26}
+#infoSh .hz{padding:0;border:0;background:none;box-shadow:none}#infoSh .hz::before,#infoSh .hz::after{display:none}
+body[data-user=cs] .nocs,body[data-real=cs] .nocs{display:none}   /* data-real: a CoinSwitch user shown New user 1's page (no sign-up bonus) */
+.pf-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;color:var(--ink2)}.pf-empty svg{color:var(--mint);margin-bottom:16px}.pf-empty b{font-size:16px;line-height:22px;font-weight:750;color:var(--l3-content-primary)}.pf-empty span{margin-top:6px;font-size:12px;line-height:16px}.pf-empty .btn{flex:none!important;height:var(--l3-size-control-md)!important;margin-top:var(--l3-spacing-24);width:auto!important;padding:0 var(--l3-spacing-20)!important;border-radius:var(--l3-radius-12);font:var(--l3-text-label-14);background:var(--l3-button-primary-surface);color:var(--l3-button-primary-content)}
+.csplit{display:grid;grid-template-columns:1fr 1fr;margin:0;border-radius:14px;background:color-mix(in srgb,var(--l3-static-white) 5%,transparent);border:1px solid var(--b2)}.csplit>div{padding:12px 14px;display:flex;flex-direction:column;gap:4px}.csplit>div+div{border-left:1px solid var(--b2)}.csplit span{font-size:12px;line-height:16px;color:var(--ink2)}.csplit b{font-size:18px;line-height:24px;font-weight:750;color:var(--l3-content-primary)}
+.fstk{display:flex;align-items:center;flex:none}.fstk .stok{position:relative;width:40px;height:40px;margin-left:-14px;box-shadow:0 0 0 2px #121513,0 4px 10px #0008}.fstk .stok:first-child{margin-left:0}.fstk .stok:last-child{width:48px;height:48px}
+.top.stk .avatar{background:var(--s3)}.top.stk{position:sticky;top:0;z-index:6;margin:0 0 -72px;padding:24px 16px 8px;height:72px;box-sizing:border-box;background:rgb(28,31,30);border-radius:0}
+.brandw{display:flex;align-items:center;gap:6px}.soon{font-style:normal;font-size:10px;line-height:14px;font-weight:650;padding:2px 6px;border-radius:4px;color:var(--l3-content-inverted);background:var(--mint)}
+.hx,body[data-user=cs] .wcta{display:none!important}.wcta{display:flex;padding-left:6px!important;align-items:center;justify-content:center;gap:8px;width:65%;height:40px;margin:20px auto 0;border-radius:999px;background:var(--l3-surface-inverted);color:var(--l3-content-inverted);font-size:16px;font-weight:700}
+#infoOk,#rdGo{height:48px!important}#viewPf{height:48px!important;min-height:48px;width:318px!important;max-width:100%;margin:0 auto!important;padding:0 16px!important;flex:none}
+#bal.bt{font-size:16px;line-height:22px;white-space:nowrap}body[data-user=cs] #earned{padding:16px 16px 16px 20px;gap:16px}
+#refsEmpty{min-height:600px}.refs-none{padding:24px 24px 8px}.refs-none .btn{margin-top:16px}body:not([data-user=cs]) #refsEmpty,body[data-user=cs] #s-refs .col>*:not(.hdr):not(#refsEmpty){display:none!important}
+.nv-p a .nv-coin{display:block;width:24px;height:24px;overflow:visible;opacity:.75;transition:opacity .2s}.nv-p a.on .nv-coin{opacity:1}
+.fl2{display:flex;flex-direction:column;gap:var(--l3-spacing-08)}
+.split{display:flex;align-items:center;gap:var(--l3-spacing-16)}
+.split > div{flex:1}
+.split .vd{width:1px;height:32px;background:var(--dis);flex:none}
+.sv{font:var(--l3-text-heading-16)}
+.sl{display:flex;align-items:center;gap:var(--l3-spacing-08);font:var(--l3-text-description-12);color:var(--ink2);white-space:nowrap}
+.avs.sm i{width:18px;height:18px;font:var(--l3-text-label-10);margin-right:calc(-1 * var(--l3-spacing-04));border-width:1px}
+.grp{margin:var(--l3-spacing-16) 0 var(--l3-spacing-08);font:var(--l3-text-label-12);color:var(--ink2)}
+.info.note{display:flex;gap:var(--l3-spacing-04);font:var(--l3-text-description-12);color:var(--ink2);margin:calc(-1 * var(--l3-spacing-04)) 0 var(--l3-spacing-08)}
+.info.note svg{flex:none;margin-top:var(--l3-spacing-04)}
+.info.note span{flex:1;white-space:normal}
+.fr .av.coin{background:none;border:0;position:relative;overflow:visible}
+.fr .av.coin img{position:absolute;left:-6.4px;top:-3.7px;width:44.8px;height:44.8px;max-width:none}
+.tag.bonus{background:var(--l3-surface-accent-zing-light);border-color:var(--l3-border-accent-zing-light);color:var(--l3-extra-gold-600)}
+.rh{display:grid;grid-template-columns:1fr 56px 84px;gap:var(--l3-spacing-08);padding:0 var(--l3-spacing-16) 0 var(--l3-spacing-12);margin-top:var(--l3-spacing-16);font:var(--l3-text-label-12);color:var(--ink2)}
+.rh span:nth-child(n+2){text-align:right}
+.fr{display:grid;grid-template-columns:1fr 46px 74px;gap:var(--l3-spacing-08);align-items:center;padding:var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);background:var(--s1);border:1px solid var(--b1);border-radius:var(--l3-radius-16)}
+.fr .av{width:32px;height:32px;border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b2);display:grid;place-items:center;font:var(--l3-text-label-12);flex:none}
+.fr .who{display:flex;align-items:center;gap:var(--l3-spacing-12);min-width:0}
+.fr .in2{display:flex;flex-direction:column;gap:var(--l3-spacing-04);align-items:flex-start;white-space:nowrap}
+.fr .pts{text-align:right}
+.fr .st2{justify-self:end;display:inline-flex;align-items:center;white-space:nowrap;font:var(--l3-text-label-12)}
+.fr button.st2{color:var(--mint);padding:var(--l3-spacing-04) 0}
+.fr span.st2{color:var(--ink2);gap:var(--l3-spacing-04)}
+.tag{min-height:16px;padding:0 var(--l3-spacing-04);border-radius:var(--l3-radius-04);background:var(--l3-surface-accent-success-light);border:1px solid var(--l3-border-accent-success-light);color:var(--l3-content-accent-success-default);font:var(--l3-text-label-10)}
+.fr .pts{font:var(--l3-text-label-14);color:var(--up)}
+
+/* referral + bonus rows: name/sub on the left, amount over action on the right */
+.fr{grid-template-columns:1fr auto;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);border-radius:var(--l3-radius-16);background:var(--s1);border-color:var(--l3-border-light)}
+.fr .av{width:36px;height:36px;background:var(--s2);border-color:var(--l3-border-light);color:var(--ink)}
+.fr .av.coin img{left:-7.2px;top:-4.2px;width:50.4px;height:50.4px}
+.fr .in2{gap:var(--l3-spacing-04)}
+.fr .sub2{font:var(--l3-text-description-12);color:var(--ink2)}
+.fr .rt2{display:flex;flex-direction:column;align-items:flex-end;gap:var(--l3-spacing-04)}
+.fr .pts{font:var(--l3-text-label-14);color:var(--ink);font-variant-numeric:tabular-nums}
+.fr .st2{font:var(--l3-text-label-12)}
+.fr button.st2{padding:0;color:var(--mint)}
+.fr span.st2{color:var(--ink3)}
+/* the amount sits on the left under the name; Redeem is a real button on the right */
+.fr .sub2 .pts{font:inherit;font-weight:var(--l3-font-weight-650);color:var(--up)}
+.fr button.rbtn{height:var(--l3-size-control-sm);padding:0 var(--l3-spacing-16);border-radius:var(--l3-radius-12);font:var(--l3-text-label-12);color:var(--l3-button-primary-content);background:var(--l3-button-primary-surface);transition:transform .1s}
+.fr button.rbtn:active{transform:scale(.96)}
+.fr span.st2{gap:var(--l3-spacing-04);padding-right:var(--l3-spacing-04)}
+
+/* redeem flow: pick a stock → congratulations */
+.screen.full{z-index:7}
+#s-pick{background:#050606}
+#s-pick #dust1{display:none}
+#s-pick-old{background:radial-gradient(130% 55% at 50% 0%,color-mix(in srgb,var(--l3-surface-accent-brand-light) 70%,var(--bg)) 0%,color-mix(in srgb,var(--l3-surface-accent-brand-light) 25%,var(--bg)) 45%,var(--bg) 75%)}
+#s-got{background:var(--bg)}
+.dust{position:absolute;width:2px;height:2px;border-radius:1px;background:var(--ink3);animation:tw 3.2s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15}to{opacity:.8}}
+.xbk{position:absolute;left:8px;top:calc(32px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center;z-index:2}
+/* stock-pick screen title: centred and lined up with the back arrow, like the Leaderboard header */
+.xtl{position:absolute;left:56px;right:56px;top:calc(43px + env(safe-area-inset-top));height:22px;display:flex;align-items:center;justify-content:center;color:var(--ink);white-space:nowrap;z-index:2;pointer-events:none}
+@media (max-width:519px){#s-pick .xbk,#s-pick .xtl{zoom:calc(100vw / 360px)}}
+/* Congratulations screen: round close button, top right, level with the other screens' back arrow */
+.xcl{position:absolute;right:var(--l3-spacing-16);top:calc(34px + env(safe-area-inset-top));width:var(--l3-size-control-md);height:var(--l3-size-control-md);border-radius:var(--l3-radius-full);display:grid;place-items:center;z-index:3;
+ color:var(--l3-content-primary);background:var(--l3-surface-secondary);box-shadow:inset 0 0 0 1px var(--l3-border-light)}
+.xcl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.xcl:active{transform:scale(.94)}
+@media (max-width:519px){#s-got .xcl{zoom:calc(100vw / 360px)}} /* phones: same scaling as the other page headers (.col), so the title and arrow match "Your Mint Coins" */
+.pwrap{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;padding-bottom:120px}
+.pwrap::-webkit-scrollbar{display:none}
+.pcol{width:360px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding-top:133px}
+.sc{position:relative;width:86px;height:86px;flex:none}
+.sc .glow2{position:absolute;left:50%;top:50%;width:148px;height:148px;margin:-74px 0 0 -74px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--l3-surface-accent-brand-default) 28%,transparent),color-mix(in srgb,var(--l3-surface-accent-brand-default) 6%,transparent) 50%,transparent 70%);pointer-events:none}
+.sc .cf{position:absolute;inset:0;transform-style:preserve-3d}
+.sc .full1,.sc .rim{position:absolute;inset:0;width:86px;height:86px}
+.sc .fc{position:absolute;left:10px;top:10px;width:66px;height:66px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1.5px var(--l3-base-neutral-sage-300),0 0 0 2.5px color-mix(in srgb,var(--l3-static-black) 25%,transparent),inset 0 1px 3px color-mix(in srgb,var(--l3-static-black) 35%,transparent),inset 0 -4px 8px color-mix(in srgb,var(--l3-static-black) 18%,transparent)}
+.sc .fc img{width:100%;height:100%;display:block}
+.sc.big{transform:scale(1.279);transform-origin:50% 50%}
+.gift{margin-top:var(--l3-spacing-16);font:var(--l3-text-description-10);letter-spacing:var(--l3-letter-spacing-ai-caps);color:var(--mint);text-transform:uppercase;text-align:center}
+.ptitle{margin:var(--l3-spacing-08) 0 0;font:var(--l3-text-heading-24);text-align:center;color:var(--ink)}
+.plist{margin-top:var(--l3-spacing-40);display:flex;flex-direction:column;gap:var(--l3-spacing-08);width:296px}
+.pk{display:flex;align-items:center;gap:var(--l3-spacing-12);height:58px;padding:0 var(--l3-spacing-16) 0 var(--l3-spacing-08);border-radius:var(--l3-radius-16);border:1px solid var(--b1);background:linear-gradient(var(--s2),var(--s1));text-align:left;transition:border-color .2s,background .2s}
+.pk img{width:42px;height:42px;flex:none}
+.pk .pn{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)}
+.pk .pn span:last-child{font:var(--l3-text-description-12);color:var(--ink2)}
+.pk .rd{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink3);color:var(--l3-static-white);display:grid;place-items:center;flex:none;transition:all .2s}
+.pk .rd svg{opacity:0}
+.pk.on{border-color:var(--l3-border-accent-brand-default);background:var(--l3-surface-accent-brand-light);box-shadow:0 0 18px -6px color-mix(in srgb,var(--l3-surface-accent-brand-default) 60%,transparent)}
+.pk.on .rd{background:var(--brand);border-color:var(--brand)}
+.pk.on .rd svg{opacity:1}
+.pfoot{position:absolute;left:0;right:0;bottom:0;padding:var(--l3-spacing-16) var(--l3-spacing-16) calc(var(--l3-spacing-16) + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-12);background:linear-gradient(var(--l3-gradient-stop-0-surface-default),var(--bg) 30%)}
+.buy{width:100%;max-width:320px;height:48px;border-radius:var(--l3-radius-12);background:var(--l3-button-brand-surface);color:var(--l3-button-brand-content);font:var(--l3-text-heading-16)}
+.buy:active{transform:scale(.98)}
+.tds{display:flex;align-items:center;gap:var(--l3-spacing-04);font:var(--l3-text-description-10);color:var(--ink2)}
+.gcol{position:relative;width:360px;margin:0 auto;height:100%}
+.gtint{position:absolute;left:50px;top:111px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,var(--l3-surface-accent-brand-light),color-mix(in srgb,var(--l3-surface-accent-brand-light) 55%,var(--bg)) 50%,color-mix(in srgb,var(--l3-surface-accent-brand-light) 20%,var(--bg)) 75%,var(--bg))}
+.gcoin{position:absolute;left:137px;top:198px}
+.g-stage{position:absolute;left:0;top:105px;width:360px;height:400px} /* top 105px: tile floats about 24px above "Congratulations" */
+.g-tick.pt-tick{top:236px}
+.g-stage .pt-flat{top:60px}
+/* success bloom: light blooms out from behind the glass in the stock's colour (--gt), then stays as a soft halo */
+.g-stage{--gt:#1fb56f}
+.g-bloom{position:absolute;left:50%;top:168px;width:0;height:0;z-index:0;pointer-events:none}
+.g-bloom i{position:absolute;left:0;top:0;border-radius:50%;opacity:0;transform:translate(-50%,-50%)}
+.g-bloom .core{width:320px;height:320px;background:radial-gradient(closest-side,color-mix(in srgb,var(--gt) 60%,transparent),color-mix(in srgb,var(--gt) 20%,transparent) 50%,transparent);filter:blur(6px)}
+.go2 .g-bloom .core{animation:gbCore 1.8s cubic-bezier(.2,.8,.2,1) .1s both}
+@keyframes gbCore{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}100%{opacity:.6;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.go2 .g-bloom .core{animation:none;opacity:.6}.go2 .g-bloom i:not(.core){animation:none}}
+.cf3{position:absolute;inset:0;pointer-events:none;z-index:5}
+.gtxt{position:absolute;left:0;right:0;top:404px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.gtxt .k{text-transform:uppercase;font:var(--l3-text-heading-10);letter-spacing:var(--l3-letter-spacing-ai-caps);color:var(--up)}
+.gtxt h2{margin:var(--l3-spacing-12) 0 0;font:var(--l3-text-heading-36)}
+.gtxt h2 em{font-style:normal;color:var(--up)}
+.gtxt p{margin:var(--l3-spacing-08) 0 0;color:var(--ink2);font:var(--l3-text-description-18)}
+.nudge{position:absolute;left:16px;right:16px;bottom:117px;display:flex;align-items:center;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12);border-radius:var(--l3-radius-08);background:var(--s1);border:1px solid var(--b1);box-shadow:var(--l3-shadow-elevation-medium)}
+.nudge .gi{width:32px;height:32px;border-radius:var(--l3-radius-full);background:var(--l3-surface-accent-brand-light);color:var(--up);display:grid;place-items:center;flex:none}
+.nudge .t{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)}
+.nudge .t span:last-child{font:var(--l3-text-label-12);color:var(--ink2)}
+.nudge .sh{width:36px;height:36px;border-radius:var(--l3-radius-full);background:var(--s2);display:grid;place-items:center;flex:none}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:var(--l3-spacing-12) var(--l3-spacing-16) calc(var(--l3-spacing-16) + env(safe-area-inset-bottom));border-top:1px solid var(--b1);display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-08);background:var(--bg)}
+.dock .btn.pri{width:100%;max-width:328px;height:48px;font:var(--l3-text-heading-16)}
+.cfp{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.gin{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s cubic-bezier(.16,1,.3,1)}
+.go2 .gin{opacity:1;transform:none}
+
+/* practice orderpad — mirrors the Minted US Markets orderpad, paid with Mint Coins */
+#s-order{background:var(--bg)}
+.ohd{position:relative;height:96px;padding-top:calc(var(--l3-spacing-32) + env(safe-area-inset-top))}
+.ohd .bk2{position:absolute;left:8px;top:calc(26px + env(safe-area-inset-top));width:44px;height:44px;display:grid;place-items:center}
+.ohd .tk{display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-04)}
+.ohd .tk b{display:flex;align-items:center;gap:var(--l3-spacing-04);font:var(--l3-text-heading-16)}
+.ohd .tk b img{width:18px;height:18px;border-radius:50%}
+.ohd .tk small{font:var(--l3-text-label-12);color:var(--ink);display:flex;align-items:center;gap:var(--l3-spacing-04)}
+.ohd .tk small .dn{color:var(--l3-content-accent-indicator-down-default)}.ohd .tk small .upc{color:var(--l3-content-accent-indicator-up-default)}
+.otabs{display:flex;border-bottom:1px solid var(--b2);margin-top:var(--l3-spacing-04)}
+.otabs button{flex:1;height:40px;font:var(--l3-text-label-14);color:var(--ink2);position:relative}
+.otabs button.on{color:var(--ink)}
+.otabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink)}
+.obody{position:absolute;left:0;right:0;top:96px;bottom:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 var(--l3-spacing-16) var(--l3-spacing-24)}
+.xchg{display:flex;align-items:center;gap:var(--l3-spacing-12);margin:var(--l3-spacing-32) 0 var(--l3-spacing-24)}
+.xchg .mc2{position:relative;width:64px;height:64px}
+.xchg .mc2 img{position:absolute;left:-12.8px;top:-7.5px;width:89.6px;height:89.6px;max-width:none}
+.xchg .mc2::before{content:"";position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--l3-surface-accent-brand-default) 22%,transparent),transparent 65%)}
+.xchg .sc{transform:scale(.744);margin:-11px}
+.arw{display:flex;gap:var(--l3-spacing-04)}
+.arw i{width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.25;animation:ar 1.2s ease-in-out infinite}
+.arw i:nth-child(2){animation-delay:.15s}.arw i:nth-child(3){animation-delay:.3s}
+@keyframes ar{40%{opacity:1}}
+.oamt2{display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-04);text-align:center;white-space:nowrap}
+.oamt2 b{font:var(--l3-text-heading-36);font-variant-numeric:tabular-nums}
+.oamt2 span{font:var(--l3-text-label-16);color:var(--ink2)}
+.osub{margin-top:var(--l3-spacing-04);font:var(--l3-text-description-14);color:var(--ink2)}
+.osub b{color:var(--ink);font-weight:var(--l3-font-weight-650)}
+.seg{display:flex;padding:var(--l3-spacing-04);border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b1)}
+.seg button{height:30px;padding:0 var(--l3-spacing-16);border-radius:var(--l3-radius-full);font:var(--l3-text-label-14);color:var(--ink2)}
+.seg button.on{background:var(--l3-surface-inverted);color:var(--l3-content-inverted)}
+.oamt{margin-top:var(--l3-spacing-24);font:var(--l3-text-heading-32);font-variant-numeric:tabular-nums}
+.paidw{margin-top:var(--l3-spacing-12);display:inline-flex;align-items:center;gap:var(--l3-spacing-04);height:28px;padding:0 var(--l3-spacing-12) 0 var(--l3-spacing-04);border-radius:var(--l3-radius-full);border:1px solid var(--l3-border-accent-brand-light);background:var(--l3-surface-accent-brand-light);color:var(--mint);font:var(--l3-text-label-12)}
+.paidw img{width:18px;height:18px;max-width:none}
+.olim{margin-top:var(--l3-spacing-08);font:var(--l3-text-description-12);color:var(--ink2)}
+.lev{margin-top:var(--l3-spacing-24);width:100%;display:flex;align-items:center;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12);border-radius:var(--l3-radius-12);background:var(--s1);border:1px solid var(--b1)}
+.lev .bolt{width:32px;height:32px;border-radius:var(--l3-radius-08);background:var(--l3-surface-accent-brand-light);display:grid;place-items:center;flex:none}
+.lev .lt{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)}
+.lev .lt b{font:var(--l3-text-label-14)}.lev .lt b em{font-style:normal;color:var(--up)}
+.lev .lt span{font:var(--l3-text-description-12);color:var(--ink2)}
+.tg{width:34px;height:20px;border-radius:var(--l3-radius-12);background:var(--s3);position:relative;flex:none;opacity:.6}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--ink2)}
+.ptag{margin-top:var(--l3-spacing-16);display:flex;align-items:flex-start;gap:var(--l3-spacing-08);width:100%;padding:var(--l3-spacing-08) var(--l3-spacing-12);border-radius:var(--l3-radius-12);border:1px dashed var(--b2);font:var(--l3-text-description-12);color:var(--ink2)}
+.ptag b{color:var(--ink);font-weight:var(--l3-font-weight-650)}
+.obar{position:absolute;left:0;right:0;bottom:0;background:var(--s1);border-top:1px solid var(--b1);padding:var(--l3-spacing-12) var(--l3-spacing-16) calc(var(--l3-spacing-16) + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:var(--l3-spacing-12)}
+/* phone full screen: Chrome hides its toolbar and the gesture bar overlaps the bottom edge, so keep the Claim bar clear of it */
+:fullscreen #s-pick .obar{padding-bottom:calc(var(--l3-spacing-16) + var(--l3-spacing-24) + env(safe-area-inset-bottom))}
+.obar .ln2{display:flex;justify-content:space-between;font:var(--l3-text-description-12);color:var(--ink2)}
+.obar .ln2 b{color:var(--ink);font-weight:var(--l3-font-weight-650)}
+.obar .ln2 b.bal-c{display:inline-flex;align-items:center;gap:var(--l3-spacing-04);vertical-align:bottom}.obar .ln2 b.bal-c img{width:var(--l3-spacing-16);height:var(--l3-spacing-16);object-fit:contain}   /* Minted silver coin before the number (user 2026-12-18; was "500 Mint Coins") */
+.obar .ln2 u{text-decoration-style:dotted;text-underline-offset:3px}
+.obuy{height:48px;border-radius:var(--l3-radius-12);background:var(--l3-button-buy-surface);color:var(--l3-button-buy-content);font:var(--l3-text-heading-16);display:flex;align-items:center;justify-content:center;gap:var(--l3-spacing-08);transition:filter .2s}
+.obuy:active{transform:scale(.98)}
+.obuy.busy{filter:saturate(.7) brightness(.9);pointer-events:none}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--l3-static-white) 35%,transparent);border-top-color:var(--l3-static-white);animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.otip{position:absolute;left:50%;transform:translate(-50%,6px);top:0;opacity:0;pointer-events:none;white-space:nowrap;background:var(--l3-surface-inverted);color:var(--l3-content-inverted);font:var(--l3-text-label-12);padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-08);transition:.2s;z-index:3}
+.otip.on{opacity:1;transform:translate(-50%,0)}
+
+.rcol{width:360px;margin:0 auto;display:flex;flex-direction:column;align-items:center;padding:var(--l3-spacing-40) var(--l3-spacing-16) 0}
+.rcol .gift{margin-top:var(--l3-spacing-16)}
+.rcol .xchg{margin:var(--l3-spacing-16) 0 var(--l3-spacing-12)}
+.plabel{align-self:stretch;margin:var(--l3-spacing-24) var(--l3-spacing-16) var(--l3-spacing-08);font:var(--l3-text-label-12);color:var(--ink2)}
+.rcol .plist{margin-top:0;gap:var(--l3-spacing-04)}
+.rcol .pk{height:54px}
+#s-pick .pwrap{padding-bottom:140px;padding-top:env(safe-area-inset-top)} /* notch room: keeps the tile below the title, which already allows for it */
+/* redeem: glass tile over the ticker */
+.pt{width:360px;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+.pt-stage{position:relative;width:360px;height:452px;flex:none}
+.pt-tick{position:absolute;left:0;right:0;top:292px;text-align:center;white-space:nowrap;font:var(--l3-text-heading-36);
+ background:linear-gradient(180deg,#5c5c5c 0%,#2b2b2b 60%,#151515 100%);-webkit-background-clip:text;background-clip:text;color:transparent;transition:opacity .3s ease,transform .3s ease}
+/* stock-pick screen only: big ticker under the logo, as in the first version (decorative artwork, not a text style) */
+#pTick{font:200 140px/1 var(--l3-font-family-manrope);letter-spacing:-5px}
+.pt-tick.out{opacity:0;transform:translateY(10px)}
+.pt-tile{position:absolute;inset:0;z-index:1;touch-action:pan-y}
+/* stock-pick screen: tile dropped so it covers the top ~30% of the big ticker */
+#ptile{top:38px;bottom:-38px;left:-10px;right:10px} /* -10px: the tilted tile renders right of centre; this centres it on screen */
+.pt-tile canvas{display:block}
+.pt-flat{position:absolute;left:50%;top:84px;width:200px;height:200px;margin-left:-100px;border-radius:44px;transform:rotate(-8deg);display:grid;place-items:center;
+ background:linear-gradient(135deg,#10131c,#1d2132 60%,#2b2f45);border:1px solid color-mix(in srgb,var(--l3-static-white) 18%,transparent)}
+.pt-flat img{width:96px;height:96px}
+.pt-tile.on3d .pt-flat{display:none}
+.pt-line{display:flex;align-items:center;gap:var(--l3-spacing-16);font:var(--l3-text-heading-20);color:var(--ink);white-space:nowrap}
+.pt-line i{width:1px;height:28px;background:color-mix(in srgb,var(--l3-static-white) 22%,transparent)}
+.pt-line span{display:flex;align-items:center;gap:var(--l3-spacing-08)}
+.pt-line img{width:24px;height:24px}
+.pt-line b{font-weight:inherit}
+.pt-fine{margin:var(--l3-spacing-12) 0 0;max-width:280px;text-align:center;font:var(--l3-text-description-12);color:var(--ink3)}
+.pt-pick{margin-top:var(--l3-spacing-24);display:flex;align-items:center;justify-content:center;gap:var(--l3-spacing-12)}
+/* every stock the same size and fully visible; the picked one gets a green ring with an even gap */
+.pq{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;
+ box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .2s,transform .15s}
+.pq .vt{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--l3-static-white) 14%,transparent);filter:saturate(.85) brightness(.88);transition:filter .2s}
+.pq .vt svg{width:20px;height:20px;overflow:visible}
+.pq.on{box-shadow:inset 0 0 0 2px var(--l3-border-accent-brand-default),0 0 14px -4px color-mix(in srgb,var(--l3-surface-accent-brand-default) 60%,transparent)}
+.pq.on .vt{filter:none}
+.pq:active{transform:scale(.94)}
+
+/* redeem hero: one big stock coin floating in a starfield, rim-lit in green */
+.hcoin{position:relative;margin:var(--l3-spacing-32) 0 var(--l3-spacing-24);width:104px;height:104px;display:grid;place-items:center}
+.hcoin .halo{position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--l3-surface-accent-brand-default) 16%,transparent),color-mix(in srgb,var(--l3-surface-accent-brand-default) 5%,transparent) 45%,transparent 70%);pointer-events:none}
+.hcoin .sc{transform:scale(1.21);animation:float 4.5s ease-in-out infinite}
+@keyframes float{50%{translate:0 -4px}}
+.hcoin .sc .glow2{opacity:.55}
+.hcoin .rl{position:absolute;inset:-1.5px;border-radius:50%;z-index:2;pointer-events:none;
+ background:conic-gradient(from 200deg,var(--l3-gradient-stop-0-accent-brand-default) 0deg,color-mix(in srgb,var(--l3-surface-accent-brand-default) 95%,transparent) 40deg,var(--l3-gradient-stop-0-accent-brand-default) 95deg);
+ -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 2.5px),#000 calc(100% - 2px));filter:drop-shadow(0 0 3px color-mix(in srgb,var(--l3-surface-accent-brand-default) 80%,transparent))}
+.rcol .gift{margin-top:0}
+
+/* portfolio holdings, modelled on the Minted portfolio cards */
+.hold3{border-radius:var(--l3-radius-16);border:1px solid var(--b1);background:linear-gradient(180deg,var(--s2),var(--s1))}
+.hold3.new{animation:hnew 1.6s ease-out}
+.ht3{display:flex;align-items:center;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12)}
+.ht3 .stok{width:36px;height:36px}
+.ht3 .hm{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)}
+.ht3 .hm b{font:var(--l3-text-heading-16)}
+.ht3 .hm b{display:inline-flex;align-items:center;gap:var(--l3-spacing-06)}
+.ht3 .hm .tlk{display:inline-flex;color:var(--ink2)}
+.ht3 .hm .tlk svg{width:12px;height:12px}
+.ht3 .hm span{font:var(--l3-text-description-12);color:var(--ink2)}
+.ht3 .hr3{display:flex;flex-direction:column;align-items:flex-end;gap:var(--l3-spacing-04)}
+.ht3 .hr3 b{font:var(--l3-text-heading-16);font-variant-numeric:tabular-nums}
+.ht3 .hr3 span{font:var(--l3-text-description-12);color:var(--ink2)}
+.hb3{display:flex;justify-content:space-between;padding:var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-12);border-top:1px solid var(--b1)}
+.hb3 span{display:block;font:var(--l3-text-description-12);color:var(--ink3)}
+.hb3 b{display:block;margin-top:var(--l3-spacing-04);font:var(--l3-text-label-14)}
+.hb3 b.lk{display:inline-flex;align-items:center;gap:var(--l3-spacing-04);color:var(--ink2)}
+
+/* portfolio holdings: one calm row per stock */
+.hold2{display:flex;align-items:center;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);border-radius:var(--l3-radius-16);background:var(--s1);border:1px solid var(--b1)}
+.hold2.new{animation:hnew 1.6s ease-out}
+.hold2 .stok{width:38px;height:38px}
+.hold2 .hm{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--l3-spacing-04)}
+.hold2 .hm b{font:var(--l3-text-label-14)}
+.hold2 .hm span{font:var(--l3-text-description-12);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hold2 .hr3{display:flex;flex-direction:column;align-items:flex-end;gap:var(--l3-spacing-04);white-space:nowrap}
+.hold2 .hr3 b{font:var(--l3-text-label-14);font-variant-numeric:tabular-nums}
+.hold2 .hr3 span{display:inline-flex;align-items:center;gap:var(--l3-spacing-04);font:var(--l3-text-description-12);color:var(--ink3)}
+
+/* portfolio: redemption history */
+.pfs{position:relative;overflow:hidden;background:var(--s1);border:1px solid var(--b2);border-radius:var(--l3-radius-16);padding:var(--l3-spacing-16);display:flex;flex-direction:column;gap:var(--l3-spacing-12)}
+.pfs::before{content:"";position:absolute;left:-61px;top:-71px;width:220px;height:160px;background:radial-gradient(ellipse,color-mix(in srgb,var(--l3-surface-accent-brand-default) 30%,transparent),transparent 65%);pointer-events:none}
+.pfs > *{position:relative}
+.pfs .cnt{display:flex;align-items:baseline;gap:var(--l3-spacing-04);white-space:nowrap}
+.pfs .cnt b{font:var(--l3-text-heading-32)}
+.pfs .cnt span{font:var(--l3-text-label-14);color:var(--ink2)}
+.pfs .info{display:flex;gap:var(--l3-spacing-04);font:var(--l3-text-description-12);color:var(--ink2)}
+.pfs .info svg{flex:none;margin-top:var(--l3-spacing-04)}
+.hist{display:flex;flex-direction:column;gap:var(--l3-spacing-08);margin-top:var(--l3-spacing-16)}
+.hg{display:flex;flex-direction:column;gap:var(--l3-spacing-08)}
+.hg .dh{padding:0 var(--l3-spacing-04);font:var(--l3-text-label-12);color:var(--ink2)}
+.hr2{display:flex;align-items:center;gap:var(--l3-spacing-12);height:64px;padding:var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-12) var(--l3-spacing-12);background:var(--s1);border:1px solid var(--b1);border-radius:var(--l3-radius-16)}
+.hr2 .nm{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04);white-space:nowrap}
+.hr2 .nm span:last-child{font:var(--l3-text-description-12);color:var(--ink2)}
+.hr2 .used{font:var(--l3-text-label-14);white-space:nowrap}
+.hr2.new{animation:hnew 1.6s ease-out}
+@keyframes hnew{0%{border-color:var(--l3-border-accent-brand-default);background:var(--l3-surface-accent-brand-light)}100%{}}
+.stok{position:relative;width:32px;height:32px;flex:none;border-radius:50%;background:linear-gradient(145deg,var(--l3-base-neutral-sage-50),var(--l3-base-neutral-sage-400) 45%,var(--l3-base-neutral-sage-100) 75%,var(--l3-base-neutral-sage-500));box-shadow:0 2px 6px color-mix(in srgb,var(--l3-static-black) 45%,transparent)}
+.stok i{position:absolute;inset:2.4px;border-radius:50%;display:block;box-shadow:inset 0 1px 2px color-mix(in srgb,var(--l3-static-black) 35%,transparent)}
+.stok svg{position:absolute;left:25%;top:25%;width:50%;height:50%;overflow:visible}
+
+/* portfolio in the Minted portfolio style */
+.pnl{position:relative;overflow:hidden;border-radius:var(--l3-radius-16);padding:var(--l3-spacing-12) var(--l3-spacing-16) var(--l3-spacing-16);border:1px solid var(--b1);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--l3-surface-accent-brand-default) 16%,transparent),transparent 55%),linear-gradient(var(--s1),var(--bg))}
+.pnl .pt{display:flex;justify-content:space-between;align-items:center}
+.pnl .lab{font:var(--l3-text-label-12);color:var(--ink2)}
+.chip2{padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b2);font:var(--l3-text-label-12);color:var(--ink2)}
+.pnl .pv{display:flex;align-items:baseline;gap:var(--l3-spacing-08);margin-top:var(--l3-spacing-08);white-space:nowrap}
+.pnl .pv b{font:var(--l3-text-heading-28);color:var(--l3-content-accent-indicator-up-default);font-variant-numeric:tabular-nums}
+.pnl .pv span{font:var(--l3-text-label-14);color:var(--l3-content-accent-indicator-up-default)}
+.pnl .pv em{font-style:normal;margin-left:var(--l3-spacing-04);padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-full);background:var(--l3-surface-accent-indicator-up-default);color:var(--l3-static-white);font:var(--l3-text-heading-12);align-self:center}
+.pnl .pst{font:var(--l3-text-label-12);color:var(--ink2)}
+.pnl .pb{display:flex;justify-content:space-between;margin-top:var(--l3-spacing-16)}
+.pnl .pb span{display:block;font:var(--l3-text-description-12);color:var(--ink2)}
+.pnl .pb b{display:block;margin-top:var(--l3-spacing-04);font:var(--l3-text-label-14)}
+.pinfo{display:flex;gap:var(--l3-spacing-04);margin:var(--l3-spacing-12) var(--l3-spacing-04) 0;font:var(--l3-text-description-12);color:var(--ink2)}
+.pinfo svg{flex:none;margin-top:var(--l3-spacing-04)}
+.ptabs{display:flex;margin:var(--l3-spacing-16) calc(-1 * var(--l3-spacing-16)) 0;border-bottom:1px solid var(--b1)}
+.ptabs button{flex:1;height:44px;font:var(--l3-text-label-14);color:var(--ink);position:relative}
+.ptabs button.on::after{content:"";position:absolute;left:30%;right:30%;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}
+#s-pf .hist{gap:var(--l3-spacing-12);margin-top:var(--l3-spacing-16)}
+.hold{border-radius:var(--l3-radius-16);border:1px solid var(--b1);background:linear-gradient(var(--s2),var(--s1))}
+.hold.new{animation:hnew 1.6s ease-out}
+.hold .ht{display:flex;align-items:center;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-12)}
+.hold .stok{width:34px;height:34px}
+.hold .nm{flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04);white-space:nowrap}
+.hold .nm b{font:var(--l3-text-label-16)}
+.hold .nm span{font:var(--l3-text-description-12);color:var(--ink2)}
+.hold .rt{display:flex;flex-direction:column;align-items:flex-end;gap:var(--l3-spacing-04);white-space:nowrap}
+.hold .rt b{font:var(--l3-text-heading-16)}
+.hold .rt span{display:inline-flex;align-items:center;gap:var(--l3-spacing-04);font:var(--l3-text-label-12);color:var(--l3-content-accent-indicator-up-default)}
+.hold .hb{display:grid;grid-template-columns:1fr 1fr;gap:var(--l3-spacing-08);padding:var(--l3-spacing-12) var(--l3-spacing-12) var(--l3-spacing-12);border-top:1px solid var(--b1)}
+.hold .hb span{display:block;font:var(--l3-text-description-12);color:var(--ink2)}
+.hold .hb b.mcs{display:flex;align-items:center;gap:var(--l3-spacing-04)}.mcs i{display:flex}.mcs img{width:16px;height:16px;margin-left:calc(-1 * var(--l3-spacing-04));border-radius:50%;box-shadow:0 0 0 1.5px var(--s2)}.mcs img:first-child{margin-left:0}
+.hold .hb b{display:block;margin-top:var(--l3-spacing-04);font:var(--l3-text-label-14);white-space:nowrap}
+
+/* Your waitlist: a small glass podium with a floating coin (left), rank + links (right). No cards. */
+.wp{width:100%;display:flex;flex-direction:column;align-items:center}
+:where(.wp button){all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wp-pod{position:relative;width:180px;height:144px;display:block}
+.wp-pod::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:24px;background:radial-gradient(closest-side,color-mix(in srgb,var(--l3-base-hue-brand-cskuber-300) 22%,transparent),transparent);pointer-events:none}
+.wp-pod svg{position:absolute;inset:0;width:100%;height:100%}
+/* podium grow: starts as nothing, rises from its base when it scrolls into view, then stops at the final state */
+.wp-pod svg{transform-origin:50% 100%}
+.wp-pod::after{transition:opacity .5s ease .5s}
+.wp-pod .wp-prize{transition:opacity .45s ease .8s}
+.wp-pod.pre svg{transform:scaleY(0)}
+.wp-pod.pre::after,.wp-pod.pre .wp-prize{opacity:0;transition:none}
+.wp-pod.grow svg{animation:podGrow .9s cubic-bezier(.2,.85,.25,1) both}
+@keyframes podGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.wp-pod.pre svg{transform:none}.wp-pod.pre::after,.wp-pod.pre .wp-prize{opacity:1}.wp-pod.grow svg{animation:none}}
+.wp-pod text.k{font:var(--l3-text-label-08);letter-spacing:var(--l3-letter-spacing-ai-caps);fill:var(--l3-content-tertiary)}
+.wp-pod text.n{font:var(--l3-text-heading-24);fill:var(--l3-content-primary)}
+.wp-prize{position:absolute;left:50%;top:0;width:76px;height:52px;margin-left:-38px;animation:wpFloat 3.2s ease-in-out infinite}
+.wp-prize img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1);
+ filter:drop-shadow(0 6px 8px color-mix(in srgb,var(--l3-static-black) 60%,transparent))}
+.wp-prize img.on{opacity:1;transform:none}
+/* home podium: each prize sized on its own so all three read the same size; all sit just above the podium */
+#wpPrize img{inset:auto;left:50%;bottom:-4px;height:auto}
+#wpPrize img:nth-child(1){width:92px;margin-left:-46px}
+#wpPrize img:nth-child(2){width:32px;margin-left:-16px}
+#wpPrize img:nth-child(3){width:54px;margin-left:-27px}
+@keyframes wpFloat{50%{transform:translateY(-5px)}}
+.wp-cap{margin-top:var(--l3-spacing-24)}
+.wp-acts{width:100%;margin-top:var(--l3-spacing-24);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--l3-spacing-08)}
+.wp-acts button{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--l3-spacing-16) var(--l3-spacing-04) var(--l3-spacing-12);border-radius:14px;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--l3-static-white) 4.5%,transparent),color-mix(in srgb,var(--l3-static-white) 1.5%,transparent));
+ border:1px solid color-mix(in srgb,var(--l3-static-white) 7%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--l3-static-white) 6%,transparent);transition:transform .15s ease,border-color .15s ease}
+.hx button{pointer-events:none;cursor:default;justify-content:center;padding:var(--l3-spacing-12) var(--l3-spacing-04)}.hx .rk{font-size:16px;line-height:22px;white-space:nowrap;font-weight:800;margin:0}.hx .rl{margin-top:2px;font-size:12px;font-weight:500;color:var(--ink2)}
+.wp-acts button:active{transform:scale(.97);border-color:color-mix(in srgb,var(--l3-border-accent-brand-default) 50%,transparent)}
+.wp-acts .ic{width:22px;height:22px;margin-bottom:var(--l3-spacing-12);fill:none;stroke:var(--mint);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wp-acts b{font:var(--l3-text-label-14);color:var(--ink)}
+.wp-acts span{margin-top:2px;display:inline-flex;align-items:center;gap:var(--l3-spacing-02);font:var(--l3-text-description-12);color:var(--ink2)}
+.wp-acts .go{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+.wp-acts button:hover .go{transform:translateX(2px)}
+@media (prefers-reduced-motion:reduce){.wp-prize{animation:none}.wp-prize img{transition:none}}
+
+/* Unlock at launch reuses the How it works card (.hz) */
+#unl{padding-top:var(--l3-spacing-16)}
+
+/* How it works v3: one card with a "How it works" tab sitting on its top edge, three illustrated steps
+   joined by a dotted line, title + one line each. Rows rise in once when the card scrolls into view. */
+#hiw{padding-top:var(--l3-spacing-32)}
+.hz{position:relative;width:100%;padding:44px var(--l3-spacing-20) var(--l3-spacing-24);border-radius:var(--l3-radius-16);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--l3-base-hue-brand-cskuber-300) 12%,var(--s2)) 0%,color-mix(in srgb,var(--l3-base-hue-brand-cskuber-300) 5%,var(--s1)) 100%);
+ border:1px solid color-mix(in srgb,var(--l3-base-hue-brand-cskuber-200) 22%,transparent);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--l3-static-white) 6%,transparent)}
+/* the tab hangs from the card's top edge, with curved ears joining the border, like the reference */
+.hz-tab{--tc:var(--l3-base-hue-brand-cskuber-500);position:absolute;left:50%;top:-1px;transform:translateX(-50%);height:22px;padding:0 var(--l3-spacing-16);
+ display:flex;align-items:center;border-radius:0 0 10px 10px;
+ background:linear-gradient(90deg,var(--tc),var(--l3-base-hue-brand-cskuber-400) 50%,var(--tc));
+ color:var(--l3-static-white);font:var(--l3-text-heading-10);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+ box-shadow:0 4px 12px color-mix(in srgb,var(--l3-base-hue-brand-cskuber-500) 35%,transparent)}
+.hz-tab::before,.hz-tab::after{content:"";position:absolute;top:0;width:10px;height:10px}
+.hz-tab::before{left:-10px;background:radial-gradient(circle at 0 100%,transparent 9.5px,var(--tc) 10px)}
+.hz-tab::after{right:-10px;background:radial-gradient(circle at 100% 100%,transparent 9.5px,var(--tc) 10px)}
+/* Leaderboard prize box: same tab shape, grey */
+.lb-tab{--tc:var(--l3-surface-tertiary);background:var(--tc);color:var(--l3-content-primary);box-shadow:none;text-transform:none;letter-spacing:var(--l3-letter-spacing-00)}
+.hz-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:28px}
+.hz-list li{position:relative;display:flex;align-items:center;gap:var(--l3-spacing-16)}
+/* dotted connector from this icon down to the next one */
+.hz-list li:not(:last-child)::after{content:"";position:absolute;left:17px;top:calc(50% + 12px);height:calc(100% - 36px + 28px + 12px);width:0;
+ border-left:2.5px dotted color-mix(in srgb,var(--l3-base-hue-brand-cskuber-200) 55%,transparent)}
+.hz-ic{flex:none;width:36px;height:36px;display:grid;place-items:center}
+.hz-ic svg{width:36px;height:36px;display:block}
+.hz-x b{display:block;font:var(--l3-text-label-14);color:var(--ink)}
+.hz-x span{display:block;margin-top:2px;font:var(--l3-text-description-12);color:var(--ink2)}
+.hz:not(.in) .hz-list li{opacity:0}
+.hz.in .hz-list li{animation:hzUp .5s cubic-bezier(.2,.8,.2,1) both}
+.hz.in .hz-list li:nth-child(2){animation-delay:.12s}.hz.in .hz-list li:nth-child(3){animation-delay:.24s}
+.hz.in .hz-list li:not(:last-child)::after{animation:hzFade .4s ease .4s both}
+@keyframes hzUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes hzFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hz .hz-list li,.hz .hz-list li::after{opacity:1!important;animation:none!important}}
+
+/* (previous) How it works: three step icons on pills, like an app shelf. Choosing one blurs the rest and opens it in place:
+   two screens fan up from behind its icon, then its title, a line of detail and a pill action. Autoplays step by step. */
+#hiw .sec{padding:0 var(--l3-spacing-16);transition:filter .5s ease,opacity .5s ease}
+#hiw.open .sec{filter:blur(2px);opacity:.5}
+.hs{position:relative;width:100%;height:296px}
+/* rest row */
+.hi{position:absolute;top:84px;width:104px;margin-left:-52px;display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-08);
+ transition:filter .5s ease,opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.hi:nth-child(1){left:72px}.hi:nth-child(2){left:180px}.hi:nth-child(3){left:288px}
+.hi:active .ico{transform:scale(.95)}
+.hs.open .hi{filter:blur(6px);opacity:.3;transform:scale(.94)}
+.hs.open .hi.sel{opacity:0;filter:none;transform:none;transition:opacity .15s}
+.hcap{position:absolute;left:0;right:0;top:204px;text-align:center;font:var(--l3-text-description-12);color:var(--ink3);transition:filter .5s ease,opacity .5s ease}
+.hs.open .hcap{filter:blur(6px);opacity:.2}
+.pl{display:inline-flex;align-items:center;height:24px;padding:0 var(--l3-spacing-12);border-radius:var(--l3-radius-full);background:var(--s2);border:1px solid var(--b1);font:var(--l3-text-label-12);color:var(--ink2);white-space:nowrap}
+/* icons: 56px app-icon tiles (artwork, so base metals are allowed) */
+.ico{position:relative;width:56px;height:56px;flex:none;transition:transform .15s}
+.ico.i1{border-radius:16px;display:grid;place-items:center;color:var(--l3-static-white);
+ background:linear-gradient(160deg,var(--l3-base-hue-brand-cskuber-300),var(--l3-base-hue-brand-cskuber-500) 45%,var(--l3-base-hue-brand-cskuber-700));
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--l3-static-white) 40%,transparent),inset 0 -2px 0 color-mix(in srgb,var(--l3-static-black) 25%,transparent),0 8px 18px -8px color-mix(in srgb,var(--l3-surface-accent-brand-default) 80%,transparent)}
+.ico.i1 svg{width:28px;height:28px;filter:drop-shadow(0 1px 1px color-mix(in srgb,var(--l3-static-black) 30%,transparent))}
+.ico.i2 img{position:absolute;width:38px;height:38px;filter:drop-shadow(0 4px 6px color-mix(in srgb,var(--l3-static-black) 60%,transparent))}
+.ico.i2 img:nth-child(1){left:0;top:16px}.ico.i2 img:nth-child(2){left:18px;top:18px}.ico.i2 img:nth-child(3){left:9px;top:0}
+.ico.i3 .stok{position:absolute;width:30px;height:30px;filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--l3-static-black) 55%,transparent))}
+.ico.i3 .stok:nth-child(1){left:0;top:20px}.ico.i3 .stok:nth-child(2){left:26px;top:20px}.ico.i3 .stok:nth-child(3){left:13px;top:0;z-index:1;width:32px;height:32px}
+/* open panel, centred on the chosen icon (kept inside the screen) */
+.hp{position:absolute;top:0;width:240px;height:296px;margin-left:-120px;pointer-events:none;visibility:hidden}
+.hp.on{visibility:visible;pointer-events:auto}
+.hp .fan{position:absolute;left:0;right:0;top:0;height:124px}
+.hp .bk,.hp .fr{position:absolute;border-radius:var(--l3-radius-16);overflow:hidden;border:1px solid var(--b1);
+ box-shadow:0 16px 30px -12px color-mix(in srgb,var(--l3-static-black) 85%,transparent)}
+.hp .bk{width:146px;height:104px;left:calc(50% - 58px - 73px);top:18px;transform:rotate(-10deg);background:var(--s1);padding:var(--l3-spacing-12)}
+.hp .fr{width:198px;height:112px;left:calc(50% + 30px - 99px);top:4px;transform:rotate(5deg);
+ background:radial-gradient(140px 120px at 50% 18%,color-mix(in srgb,var(--l3-surface-accent-brand-default) 14%,transparent),var(--l3-gradient-stop-0-accent-brand-default) 70%),linear-gradient(165deg,var(--l3-surface-accent-brand-light) 0%,color-mix(in srgb,var(--l3-surface-accent-brand-light) 50%,var(--s1)) 34%,var(--s1) 62%,var(--s1) 100%)}
+.hp .fr .hv::after{display:none}
+.hp .eico{position:absolute;left:92px;top:100px;z-index:2}
+.hp .tx3{position:absolute;left:-20px;right:-20px;top:168px;display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-04);text-align:center}
+.hp .tx3 b{font:var(--l3-text-heading-20);color:var(--ink)}
+.hp .tx3 span{font:var(--l3-text-description-12);color:var(--ink2);max-width:220px}
+.hp .tx3 .pl{margin-top:var(--l3-spacing-12);height:32px;padding:0 var(--l3-spacing-16);color:var(--ink);font:var(--l3-text-label-12);background:var(--s2);border-color:var(--b2)}
+.hp .tx3 .pl:active{transform:scale(.97)}
+/* back-card minis */
+.bk .bh{font:var(--l3-text-heading-10);letter-spacing:var(--l3-letter-spacing-ai-caps);text-transform:uppercase;color:var(--ink3);margin-bottom:var(--l3-spacing-08)}
+.bk .lnk{display:flex;align-items:center;height:26px;padding:0 var(--l3-spacing-08);border-radius:var(--l3-radius-08);background:var(--s2);border:1px solid var(--b1);font:var(--l3-text-label-10);color:var(--ink2);white-space:nowrap;overflow:hidden}
+.bk .was{margin-top:var(--l3-spacing-08);display:flex;align-items:center;justify-content:center;gap:var(--l3-spacing-04);height:28px;border-radius:var(--l3-radius-08);background:#25d366;color:var(--l3-static-white);font:var(--l3-text-label-12)}
+.bk .was img{width:14px;height:14px}
+.bk .br{display:flex;align-items:center;gap:var(--l3-spacing-08);height:22px;font:var(--l3-text-label-10);color:var(--ink2);white-space:nowrap}
+.bk .br+.br{margin-top:var(--l3-spacing-04)}
+.bk .br i{width:18px;height:18px;flex:none;border-radius:50%;display:grid;place-items:center;font:var(--l3-text-heading-10);font-style:normal;color:var(--l3-content-inverted)}
+.bk .br .stok{width:18px;height:18px;flex:none}
+.bk .br em{margin-left:auto;font-style:normal;font:var(--l3-text-heading-10);color:var(--up)}
+@media (prefers-reduced-motion:reduce){.hs *{animation:none!important;transition:none!important}}
+
+/* scene 1 — the invite travels from you to a friend, who joins */
+@keyframes ring{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+/* scene 1 — you share once, friends join around you */
+.v1 .net{position:absolute;left:0;top:0;width:198px;height:112px}
+.v1 .net path{fill:none;stroke:var(--l3-border-accent-brand-default);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:2 4;opacity:.55}
+.v1 .hub{position:absolute;left:79px;top:36px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:var(--l3-text-heading-16);background:var(--l3-surface-accent-brand-light);border:1.5px solid var(--l3-border-accent-brand-default);color:var(--mint);box-shadow:0 0 22px -4px color-mix(in srgb,var(--l3-surface-accent-brand-default) 70%,transparent)}
+.v1 .hub::before,.v1 .hub::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1px solid color-mix(in srgb,var(--l3-surface-accent-brand-default) 60%,transparent);animation:ring 2.4s ease-out infinite}
+.v1 .hub::after{animation-delay:1.2s}
+.v1 .wa2{position:absolute;right:-5px;bottom:-4px;width:18px;height:18px;border-radius:50%;background:#25d366;color:var(--l3-static-white);display:grid;place-items:center;border:2px solid var(--s1)}
+.v1 .wa2 svg{width:10px;height:10px}
+.v1 .f{position:absolute;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:var(--l3-text-heading-12);color:var(--l3-content-inverted);border:1.5px solid var(--s1)}
+.v1 .f b{position:absolute;right:-4px;bottom:-3px;width:12px;height:12px;border-radius:50%;background:var(--brand);color:var(--l3-static-white);display:grid;place-items:center;border:1.5px solid var(--s1)}
+.v1 .f b svg{width:7px;height:7px}
+.v1 .f1{left:18px;top:14px;background:var(--brand)}.v1 .f2{left:154px;top:14px;background:var(--l3-extra-gold-600)}.v1 .f3{left:30px;top:74px;background:var(--l3-surface-accent-discover-default)}.v1 .f4{left:142px;top:74px;background:var(--l3-surface-inverted)}
+.hp.play .v1 .net path{animation:dash 1s ease-out both}
+.hp.play .v1 .net path:nth-child(2){animation-delay:.15s}.hp.play .v1 .net path:nth-child(3){animation-delay:.3s}.hp.play .v1 .net path:nth-child(4){animation-delay:.45s}
+@keyframes dash{from{opacity:0;stroke-dashoffset:40}to{opacity:.55;stroke-dashoffset:0}}
+.hp.play .v1 .hub{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.hp.play .v1 .f{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both}
+.hp.play .v1 .f1{animation-delay:.45s}.hp.play .v1 .f2{animation-delay:.6s}.hp.play .v1 .f3{animation-delay:.75s}.hp.play .v1 .f4{animation-delay:.9s}
+.hp.play .v1 .f b{animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.hp.play .v1 .f1 b{animation-delay:.8s}.hp.play .v1 .f2 b{animation-delay:.95s}.hp.play .v1 .f3 b{animation-delay:1.1s}.hp.play .v1 .f4 b{animation-delay:1.25s}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+/* scene 2 — coins drop onto your stack, +500 each */
+.v2 .orb{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;
+ background:conic-gradient(from 0deg,transparent 0 55%,color-mix(in srgb,var(--l3-surface-accent-brand-default) 90%,transparent) 75%,transparent 76%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));animation:spin 4s linear infinite}
+.v2 .orb2{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--l3-surface-accent-brand-default) 18%,transparent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.v2 .cg{position:absolute;left:50%;top:50%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--l3-surface-accent-brand-default) 30%,transparent),transparent 62%)}
+.v2 .mc{position:absolute;left:72px;top:28px;width:56px;height:56px;filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--l3-static-black) 55%,transparent))}
+.v2 .plus{position:absolute;left:118px;top:16px;padding:var(--l3-spacing-04) var(--l3-spacing-08);border-radius:var(--l3-radius-full);background:var(--l3-surface-accent-brand-light);border:1px solid var(--l3-border-accent-brand-light);color:var(--up);font:var(--l3-text-heading-12)}
+.v2 .stk{position:absolute;left:24px;bottom:18px;width:30px;height:30px}
+.v2 .stk i{position:absolute;left:0;width:30px;height:9px;border-radius:50%;background:linear-gradient(var(--l3-base-neutral-sage-50),var(--l3-base-neutral-sage-400) 60%,var(--l3-base-neutral-sage-500));box-shadow:0 1.5px 0 var(--l3-base-neutral-sage-600),0 3px 5px color-mix(in srgb,var(--l3-static-black) 45%,transparent)}
+.v2 .stk i:nth-child(1){bottom:0}.v2 .stk i:nth-child(2){bottom:5px}.v2 .stk i:nth-child(3){bottom:10px}
+.hp.play .v2 .mc{animation:drop .7s cubic-bezier(.3,1.4,.5,1) .1s both}
+@keyframes drop{0%{opacity:0;transform:translateY(-40px) rotateY(180deg) scale(.7)}100%{opacity:1;transform:none}}
+.hp.play .v2 .plus{animation:pop .45s cubic-bezier(.3,1.6,.5,1) .65s both}
+.hp.play .v2 .stk i{animation:dropi .4s cubic-bezier(.3,1.4,.5,1) both}
+.hp.play .v2 .stk i:nth-child(1){animation-delay:.5s}.hp.play .v2 .stk i:nth-child(2){animation-delay:.7s}.hp.play .v2 .stk i:nth-child(3){animation-delay:.9s}
+@keyframes dropi{0%{opacity:0;transform:translateY(-16px)}100%{opacity:1;transform:none}}
+
+/* scene 3 — the coin turns into US stocks while the line rises */
+.v3 .spark{color:var(--l3-border-accent-brand-default);position:absolute;left:0;right:0;bottom:0;width:198px;height:112px}
+.v3 .spark .ln{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:0}
+.v3 .spark .ar{fill:url(#sg)}
+.v3 .mc3{position:absolute;left:16px;top:38px;width:36px;height:36px;filter:drop-shadow(0 4px 8px color-mix(in srgb,var(--l3-static-black) 55%,transparent))}
+.v3 .stok{position:absolute;width:30px;height:30px}
+.v3 .s1{left:84px;top:44px}.v3 .s2{left:118px;top:28px;width:34px;height:34px;z-index:1}.v3 .s3{left:154px;top:16px}
+.v3 .dts{position:absolute;left:58px;top:54px;display:flex;gap:var(--l3-spacing-04)}
+.v3 .dts i{width:3px;height:3px;border-radius:50%;background:var(--brand);opacity:.25;animation:ar 1.4s ease-in-out infinite}
+.v3 .dts i:nth-child(2){animation-delay:.15s}.v3 .dts i:nth-child(3){animation-delay:.3s}
+.hp.play .v3 .spark .ln{animation:draw 1.1s cubic-bezier(.4,0,.2,1) .1s both}
+@keyframes draw{from{stroke-dashoffset:260}}
+.hp.play .v3 .spark .ar{animation:fadein .8s ease-out .6s both}
+@keyframes fadein{from{opacity:0}}
+.hp.play .v3 .stok{animation:burst .6s cubic-bezier(.3,1.4,.5,1) both}
+.hp.play .v3 .s1{animation-delay:.35s}.hp.play .v3 .s2{animation-delay:.5s}.hp.play .v3 .s3{animation-delay:.65s}
+@keyframes burst{0%{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.3)}100%{opacity:1;transform:none}}
+
+/* bottom bar */
+.bar{position:absolute;left:0;right:0;bottom:0;background:var(--s1);padding:var(--l3-spacing-24) var(--l3-spacing-16) calc(var(--l3-spacing-16) + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:var(--l3-spacing-12);z-index:6}
+.bar::before{content:"";position:absolute;left:0;right:0;top:-56px;height:56px;background:linear-gradient(var(--l3-gradient-stop-0-surface-primary),var(--s1));pointer-events:none}
+.acts{display:flex;gap:var(--l3-spacing-12);width:100%;max-width:328px;align-items:center}
+@media (max-width:519px){.acts{max-width:none}} /* phones: Invite bar spans the screen (bar already has 16px side padding) */
+.btn{height:40px;border-radius:var(--l3-radius-12);display:flex;align-items:center;justify-content:center;gap:var(--l3-spacing-04);transition:transform .1s,filter .15s}
+.btn:active{transform:scale(.97)}
+.btn.pri{flex:1;color:var(--l3-button-primary-content);font-weight:var(--l3-font-weight-750);padding:var(--l3-spacing-08);background:var(--l3-button-primary-surface)}
+.btn.pri:hover{box-shadow:inset 0 0 0 999px var(--l3-state-layer-light-hover)}
+.btn.pri .wa{width:20px;height:20px;display:grid;place-items:center}
+.btn.shr{width:44px;height:44px;margin:-2px}
+/* Invite bar buttons: L3 Button, Kuber dark, size md (Figma "L3 → Button"). Primary = Invite, Tertiary = Share.
+   The raised effect (--raise-*) is defined in Figma but not in kuber-tokens.css, so its values are copied from Figma here. */
+.acts{--raise-sheen-top:#ffffff33;--raise-sheen-bottom:#00000026;--raise-highlight:#ffffff40;--raise-shade:#0000004d;--raise-drop:#00000033;
+ --raise-soft-sheen-top:#ffffff0d;--raise-soft-highlight:#ffffff0d;--raise-soft-shade:#00000033;--raise-soft-drop:#00000033}
+.acts .btn{height:var(--l3-size-control-md);border-radius:var(--l3-radius-12);padding:0 var(--l3-spacing-10);gap:var(--l3-spacing-04);font:var(--l3-text-heading-14)}
+.acts .btn.pri{color:var(--l3-button-primary-content);
+ background:linear-gradient(var(--raise-sheen-top),var(--raise-sheen-bottom)),var(--l3-button-primary-surface);
+ box-shadow:inset 0 1px 0 var(--raise-highlight),inset 0 -1px 0 var(--raise-shade),0 1px 2px var(--raise-drop),0 1px 4px #00000014}
+.acts .btn.pri:hover{box-shadow:inset 0 1px 0 var(--raise-highlight),inset 0 -1px 0 var(--raise-shade),0 1px 2px var(--raise-drop),0 1px 4px #00000014,inset 0 0 0 999px var(--l3-state-layer-light-hover)}
+.acts .btn.pri .wa{width:20px;height:20px;display:grid;place-items:center}
+.acts .btn.pri .wa svg{width:18px;height:18px;display:block}
+.acts .btn.shr{flex:none;width:var(--l3-size-control-md);margin:0;padding:0;color:var(--l3-button-tertiary-content);background:linear-gradient(var(--raise-soft-sheen-top),transparent),var(--l3-button-tertiary-surface);box-shadow:inset 0 0 0 1px var(--l3-button-tertiary-border),inset 0 1px 0 var(--raise-soft-highlight),inset 0 -1px 0 var(--raise-soft-shade),0 1px 2px var(--raise-soft-drop)}
+.acts .btn.shr svg{width:20px;height:20px;display:block;fill:currentColor}
+.tc{font:var(--l3-text-description-10);color:var(--ink2)}
+.tc u{text-underline-offset:25%;text-decoration-thickness:4.5%}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.toast{position:absolute;left:50%;bottom:120px;transform:translate(-50%,10px);background:var(--l3-surface-inverted);color:var(--l3-content-inverted);font:var(--l3-text-label-14);padding:var(--l3-spacing-08) var(--l3-spacing-12);border-radius:var(--l3-radius-12);opacity:0;transition:.25s;z-index:9;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* onboarding: name entry + welcome sheet (shown on load and after Restart) */
+#s-ob{z-index:30;display:flex;flex-direction:column;padding:calc(24px + 56px) var(--l3-spacing-16) var(--l3-spacing-24);transition:opacity .35s,transform .35s}
+#s-ob.gone{opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden;transition:opacity .35s,transform .35s,visibility 0s .35s}#s-ob.gone *{pointer-events:none!important}
+.ob-ok{align-self:flex-start;display:inline-flex;align-items:center;gap:var(--l3-spacing-06);padding:var(--l3-spacing-02) var(--l3-spacing-08) var(--l3-spacing-02) var(--l3-spacing-04);border-radius:var(--l3-radius-04);border:1px solid var(--l3-border-accent-success-light);background:var(--l3-surface-accent-success-light);color:var(--l3-content-accent-success-default);font:var(--l3-text-label-12)}
+.ob-ok svg{width:16px;height:16px}
+#s-ob h1{margin:var(--l3-spacing-16) 0 var(--l3-spacing-04);font:var(--l3-text-heading-24);color:var(--l3-content-primary)}
+#s-ob .ob-sub{font:var(--l3-text-description-14);color:var(--ink2)}
+.ob-in{margin-top:var(--l3-spacing-24);height:48px;border-radius:var(--l3-radius-12);border:1px solid var(--l3-border-light);background:var(--l3-surface-primary);color:var(--l3-content-primary);font:var(--l3-text-label-14);padding:0 var(--l3-spacing-16);outline:none;width:100%}
+.ob-in:focus{border-color:var(--l3-content-primary)}
+.ob-go{margin-top:auto;height:48px;width:100%;border-radius:var(--l3-radius-12);background:var(--l3-surface-accent-success-default);color:var(--l3-static-white);font:var(--l3-text-heading-16);transition:opacity .2s,transform .1s}
+.ob-go:disabled{opacity:.4}
+.ob-go:active{transform:scale(.98)}
+.ob-scrim{position:absolute;inset:0;background:var(--l3-surface-overlay);opacity:0;pointer-events:none;transition:opacity .3s}
+.ob-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--l3-surface-primary);border-radius:var(--l3-radius-24) var(--l3-radius-24) 0 0;padding:var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-24);text-align:center;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#s-ob.won{background:transparent}#s-ob.won>.ob-ok,#s-ob.won>h1,#s-ob.won>.ob-sub,#s-ob.won>.ob-in,#s-ob.won>.ob-go{opacity:0;transition:opacity .25s}
+#s-ob.won .ob-scrim{opacity:1;pointer-events:auto}#s-ob.won .ob-sheet{transform:none}
+.ob-sheet .hd{width:36px;height:4px;border-radius:var(--l3-radius-02);background:var(--l3-surface-tertiary);margin:0 auto}
+.ob-coin{width:124px;height:124px;margin:var(--l3-spacing-40) auto var(--l3-spacing-32);display:block;position:relative;z-index:1;transform:scale(.4);opacity:0;transition:transform .6s cubic-bezier(.3,1.5,.5,1) .15s,opacity .3s .15s}
+#s-ob.won .ob-coin{transform:none;opacity:1}
+.ob-sheet h2{margin:0;font:var(--l3-text-heading-24);position:relative;z-index:1}
+.ob-sheet p{margin:var(--l3-spacing-08) var(--l3-spacing-16) var(--l3-spacing-24);font:var(--l3-text-description-14);color:var(--ink2);position:relative;z-index:1}
+.ob-sheet .ob-go{position:relative;z-index:1}
+.ob-sheet canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+@media (max-width:519px){#s-ob>.ob-ok,#s-ob>h1,#s-ob>.ob-sub,#s-ob>.ob-in,#s-ob>.ob-go,#s-ob>.ob-sheet{zoom:calc(100vw / 360px)}#s-ob{padding-top:calc(env(safe-area-inset-top) + 56px)}}
+/* persona switch: a floating, draggable pill (prototype control, sits above every screen) */
+.persona{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:1000;display:flex;gap:2px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--l3-surface-secondary) 88%,transparent);border:1px solid var(--l3-border-intense);box-shadow:0 6px 20px #0008;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.persona.drag{cursor:grabbing}
+.persona .grip{width:14px;display:grid;place-items:center;color:var(--ink2)}
+.persona .grip svg{width:6px;height:12px}
+.persona button{height:28px;padding:0 var(--l3-spacing-12);border-radius:999px;font:var(--l3-text-label-12);color:var(--ink2);white-space:nowrap;transition:background .2s,color .2s}
+.persona button[aria-pressed="true"]{background:var(--l3-surface-inverted);color:var(--l3-content-inverted, #111)}
+/* new-user welcome (Figma 4005:6738): a full page with a burst of stock coins */
+.ob-full{position:absolute;inset:0;z-index:2;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .3s;overflow:hidden}
+#s-ob.full .ob-full{opacity:1;pointer-events:auto}
+.of-in{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;padding:0 var(--l3-spacing-20) var(--l3-spacing-24);text-align:center}
+.of-stage{position:relative;width:360px;height:420px;flex:none}
+.of-glow{position:absolute;left:180px;top:310px;width:260px;height:260px;margin:-130px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--l3-surface-accent-success-default) 28%,transparent),transparent 65%);opacity:0;transform:scale(.5);transition:opacity .8s .2s,transform 1.2s cubic-bezier(.2,.8,.2,1) .2s}
+#s-ob.full .of-glow{opacity:1;transform:none}
+.oc{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);margin:calc(var(--s) / -2);opacity:0}
+#s-ob.full .oc{animation:ocIn .7s cubic-bezier(.3,1.4,.5,1) var(--d) both}
+@keyframes ocIn{from{opacity:0;transform:translate(calc(181px - var(--x)),calc(322px - var(--y))) scale(.2)}to{opacity:1;transform:none}}
+.oc i{display:block;width:100%;height:100%;border-radius:50%;padding:8%;background:linear-gradient(150deg,#fdfdfd,#c9c9c9 35%,#8d8d8d 60%,#e9e9e9 85%,#a8a8a8);box-shadow:0 10px 24px #000a,inset 0 0 0 1px #ffffff80;animation:ocBob 3.6s ease-in-out calc(var(--d) + .7s) infinite alternate}
+.oc i b{display:block;width:100%;height:100%;border-radius:50%;padding:6%;background:linear-gradient(330deg,#f5f5f5,#9b9b9b 50%,#e2e2e2);box-shadow:inset 0 1px 2px #0006}
+.oc i b em{position:relative;display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 2px 5px #0005,inset 0 -1px 2px #fff5}
+.oc svg{position:absolute;left:24%;top:24%;width:52%;height:52%;overflow:visible}
+@keyframes ocBob{from{transform:translateY(-3px) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
+.of-in h2{margin:0;font:var(--l3-text-heading-24);color:var(--l3-content-primary)}
+.of-in p{margin:var(--l3-spacing-08) var(--l3-spacing-12) 0;font:var(--l3-text-description-14);color:var(--ink2)}
+.of-in h2,.of-in p,.of-in .ob-go{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+#s-ob.full .of-in h2{opacity:1;transform:none;transition-delay:1s}
+#s-ob.full .of-in p{opacity:1;transform:none;transition-delay:1.15s}
+#s-ob.full .of-in .ob-go{opacity:1;transform:none;transition-delay:1.4s}
+#s-ob.csf .ob-csf{opacity:1;pointer-events:auto}
+#s-ob.csf .ob-csf h2,#s-ob.csf .ob-csf p,#s-ob.csf .ob-csf .ob-go,#s-ob.csf .cs-pz{opacity:1;transform:none}
+.cs-pz{flex:none;margin-top:56px;width:100%;display:flex;justify-content:space-between;align-items:center;opacity:0;transform:translateY(12px);transition:opacity .5s .3s,transform .5s .3s}
+.cs-pz>div{width:88px;white-space:nowrap;display:flex;flex-direction:column;align-items:center}
+.cs-pz img{display:block;width:100%;height:auto}.cs-pz>div>img{height:72px;object-fit:contain;object-position:50% 100%;margin-bottom:12px}
+.cs-pz .ps5p{height:72px;width:58px;display:flex;align-items:flex-end;margin-bottom:12px}
+.cs-pz b{font-size:14px;line-height:20px;font-weight:650;color:var(--l3-content-primary)}.cs-pz>div>span:last-child{font-size:12px;line-height:16px;color:var(--ink2)}
+.ob-csf .ob-go{width:100%;margin-top:auto}
+.ob-full canvas{position:absolute;inset:0;pointer-events:none;z-index:0}
+@media (max-width:519px){.of-in{zoom:calc(100vw / 360px)}}
+@media (prefers-reduced-motion:reduce){#s-ob.full .oc{animation:none;opacity:1}.oc i{animation:none}}
+body.ftu #s-pick .xbk{visibility:hidden}
+/* bottom nav: Figma 4090:10233 — 277px pill (4 tabs) + 54px round action, 10px apart */
+.bar.nv{display:block;background:none;padding:0 0 calc(var(--l3-spacing-16) + env(safe-area-inset-bottom))}
+.bar.nv::before{top:-48px;bottom:0;height:auto;background:linear-gradient(transparent,var(--bg) 55%)}
+.nv-row{position:relative;display:flex;gap:10px;align-items:center;justify-content:center}
+.nv-p,.nv-inv{position:relative;overflow:hidden;background:var(--l3-surface-default);border:1px solid var(--l3-border-light);border-radius:100px;box-shadow:0 4px 8px #1c1f1e1a,0 8px 20px #1c1f1e1a}
+.nv-p{width:277px;display:flex;justify-content:space-between;align-items:center;padding:8px 12px 12px}
+.nv-p a{position:relative;width:48px;display:flex;flex-direction:column;align-items:center;font-size:10px;line-height:12px;font-weight:600;color:var(--l3-content-secondary);white-space:nowrap}
+.nv-p a svg{width:24px;height:24px;fill:currentColor}
+.nv-p a.on{font:var(--l3-text-heading-10);color:var(--l3-content-primary)}
+.nv-glow{position:absolute;left:7px;top:-25px;width:50px;height:40px;border-radius:50%;background:#0f9958;filter:blur(23.3px);transition:transform .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.nv-inv{width:54px;height:54px;flex:none;display:grid;place-items:center;border-color:var(--l3-border-accent-success-light)}
+.nv-inv>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:26px}
+.nv-inv svg{width:18px;height:18px;fill:var(--l3-content-accent-success-default)}
+.nv-inv b{font-size:12px;line-height:12px;font-weight:var(--l3-font-weight-750);letter-spacing:.36px;color:var(--l3-content-accent-success-default)}
+.nv-iglow{position:absolute;left:0;top:41px;width:54px;height:35px;border-radius:50%;background:#0f9958;filter:blur(20px);opacity:.8}
+.nv-p a:active,.nv-inv:active{transform:scale(.95)}
+@media (max-width:519px){.nv-row{zoom:calc(100vw / 360px)}}
+</style>
+<!-- Minted prototype embed: this whole folder is copied as-is from ~/Downloads/Minted/minted-referral-program
+     (index.html, coin3d.js, coinarc.js, pick3d.js, kuber-tokens.css, img/, vendor/). Only this block is added. It runs inside
+     the "Your Mint Coins" screen (#s24): it opens at Your Mint Coins, skips the referral sign-up, hides the referral app's
+     own status bar and bottom bar (the prototype draws its own), and hands "back" from Your Mint Coins to the prototype. -->
+<script>
+localStorage.obDone=1;
+if(!location.hash||location.hash==='#')location.replace('#referrals');
+/* back arrow on Your Mint Coins → the prototype steps back to Home */
+document.addEventListener('click',e=>{if(location.hash!=='#referrals'||!e.target.closest('#s-refs [data-back]'))return;
+ e.preventDefault();e.stopImmediatePropagation();const b=parent.document.querySelector('#s24 .mc-back');if(b)b.click();},true);
+/* View in portfolio (Congratulations) → Minted's Portfolio page; the frame goes back to Your Mint Coins for next time */
+document.addEventListener('click',e=>{if(!e.target.closest('#viewPf'))return;e.preventDefault();e.stopImmediatePropagation();
+ const b=parent.document.querySelector('#s24 .mc-pf');if(b)b.click();setTimeout(()=>location.replace('#referrals'),400);},true);
+/* the referral app's home (waitlist) is not part of Minted: anything that goes there lands on Your Mint Coins instead */
+addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')location.replace('#referrals');});
+</script>
+<style>/* in the app: Your Mint Coins title left-aligned, 8 after the back arrow (as on Refer & Earn) */
+#s-refs .hdr .in{justify-content:flex-start}#s-refs .hdr .in>.h16{margin-left:-4px}#s-refs .hdr .in>span:last-child:not(.h16){display:none}
+</style>
+<style>nav.bar.nv{display:none!important}.sbar{display:none!important}#persona{display:none!important} /* + the referral demo's user-type switch */</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="chev" viewBox="0 0 20 20"><path d="M8 5.5l4.5 4.5L8 14.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+ </defs>
+</svg>
+
+<div class="stage">
+<div class="phone" id="phone">
+ <img class="sbar" src="img/statusbar.png" width="360" height="24" alt="">
+ <section class="screen" id="s-home" aria-label="Waitlist">
+ <div class="scroll" id="sc"><div class="col">
+  <div class="top stk">
+   <span class="brandw"><img src="img/brand.png" width="97" height="24" alt="minted"><i class="soon">Launching soon</i></span>
+   <button class="avatar" data-toast="Profile">S</button>
+  </div>
+  <div class="hero hv2" style="padding-top:72px">
+  <!-- logo + profile -->
+  <!-- hero image: the Three.js stock coin flipping through stocks -->
+  <div class="coinhero" aria-hidden="true"><div class="wl big" id="wl" data-px="168"></div></div>
+  <div class="intro">
+   <div>
+    <h1 style="white-space:nowrap">Refer more and earn<br><em style="font-style:normal;color:var(--mint)">US market rewards</em></h1>
+    <p>Earn Mint Coins with every referral.</p><button class="wcta" data-share>Invite<svg viewBox="0 -960 960 960" width="20" height="20" fill="currentColor" aria-hidden="true" style="transform:translate(-1px,-2px) rotate(-30deg)"><path d="M176-183q-20 8-38-3.5T120-220v-180l320-80-320-80v-180q0-22 18-33.5t38-3.5l616 260q25 11 25 37t-25 37L176-183Z"/></svg></button>
+    <div class="wp-acts hx" style="margin-top:16px">
+     <button tabindex="-1"><b class="rk">#96</b><span class="rl">Your rank</span></button>
+     <button tabindex="-1"><b class="rk">Top 500</b><span class="rl">Win prizes</span></button>
+     <button tabindex="-1"><b class="rk">Win big</b><span class="rl">Exciting prizes</span></button>
+    </div>
+   </div>
+  </div>
+  <!-- coins earned + redeem -->
+  <div class="earn2" id="earned">
+   <div class="e2t"><div class="e2n" id="bal">4,000</div><div class="e2k">Worth of US market rewards</div></div>
+   <button class="wb e2b" id="openRedeem"><span>Claim now</span></button>
+  </div>
+  <div class="status"><b></b>Trading opens on launch day</div>
+  </div>
+  <!-- How it works: the L3 step rail, so the separate page isn't needed -->
+  <div class="sect g16" data-go="leaderboard" style="cursor:pointer">
+   <div class="sec"><div class="t"><i></i><span class="h16">Your waitlist rank</span><i></i></div><div class="d12">Refer · Climb · Win prizes</div></div>
+   <!-- centred glass podium with your rank, a status line, then three links in a row; no cards -->
+   <div class="wp">
+    <button class="wp-pod pre" id="wpPod" tabindex="-1" style="pointer-events:none;cursor:default" aria-label="Your rank is 96"><svg viewBox="0 0 150 120" aria-hidden="true"><defs>
+     <linearGradient id="wpF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec092" stop-opacity=".34"/><stop offset="1" stop-color="#5ec092" stop-opacity="0"/></linearGradient>
+     <linearGradient id="wpF1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec092" stop-opacity=".5"/><stop offset="1" stop-color="#5ec092" stop-opacity="0"/></linearGradient>
+     <linearGradient id="wpT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7eada" stop-opacity=".18"/><stop offset="1" stop-color="#9adebe" stop-opacity=".42"/></linearGradient>
+     <filter id="wpB" filterUnits="userSpaceOnUse" x="40" y="42" width="70" height="24"><feGaussianBlur stdDeviation="2"/></filter></defs>
+    <path d="M30 50h90l5 10H25Z" fill="url(#wpT)"/><path d="M25 60h100v60H25Z" fill="url(#wpF1)"/><path d="M25 60h100" stroke="#def4ea" stroke-opacity=".8"/>
+    <path d="M25 60v60M125 60v60" stroke="#9adebe" stroke-opacity=".22"/>
+    <ellipse cx="75" cy="54" rx="14" ry="2.8" fill="#000" opacity=".55" filter="url(#wpB)"/>
+    <text class="k" x="75" y="80" text-anchor="middle">RANK</text><text class="n" x="75" y="106" text-anchor="middle">#96</text></svg><span class="wp-prize" id="wpPrize" aria-hidden="true"><img class="on" src="img/hp-glasses.png" alt=""><img src="img/hp-band.png" alt=""><img src="img/hp-ps5.png?v=1" alt=""></span></button>
+    <div class="status wp-cap"><b></b>You’re in the top 500 lucky draw</div>
+   </div>
+  </div>
+  <div class="sect g16"><div class="sec"><div class="t"><i></i><span class="h16">Lucky draw prizes</span><i></i></div></div><div class="box prizes"><span class="hz-tab lb-tab">Top 500 · Lucky draw</span><div class="row3">
+    <div class="prize" style="width:94.87px"><img src="img/p-glasses.png" width="95" height="40" alt=""><div style="width:73px"><b>Ray-Ban Meta</b><span>Smart glasses</span></div></div>
+    <div class="prize" style="width:63.86px"><img src="img/p-band.png" width="64" height="59" alt=""><div><b>Fitbit Air</b><span>Fitness band</span></div></div>
+    <div class="prize" style="width:80px"><span class="ps5p"><img src="img/hp-ps5.png?v=1" width="52" height="58" alt=""></span><div><b>PlayStation 5</b><span>Gaming console</span></div></div>
+   </div></div></div>
+  <div class="sect" id="hiw">
+   <div class="hz" id="hw"><span class="hz-tab">How it works</span><ol class="hz-list" id="hzList"></ol></div>
+  </div>
+
+  
+
+
+  <!-- Unlock at launch: same card as How it works (tab on the top edge, dotted steps) -->
+  <div class="faqs" id="faqs"><div class="h16">FAQs</div></div>
+ </div></div>
+ </section>
+
+ <!-- Your Leaderboard -->
+ <section class="screen off-r" id="s-board" aria-label="Your Leaderboard">
+  <div class="scroll"><div class="col">
+   <div class="hdr"><div class="in"><button class="bk" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="h16">Your Waitlist Rank</span><span style="width:20px"></span></div></div>
+   <div class="sub">
+    <div class="sect g16 drawlb" style="padding:0 0 var(--l3-spacing-24)">
+    </div>
+    <div class="lb">
+     <div><div class="head"><span>Rank</span><span>Name</span><span>Mint Coins</span></div><div class="sepg"></div></div>
+     <div class="rows" id="lbRows"></div>
+     <div>
+      <div class="yr"><i></i>YOUR RANK<i></i></div>
+      <div class="me"><span class="pill2">#96</span><div class="nm" style="flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)"><span class="l14">You</span></div><span class="pts">4,000</span></div>
+     </div>
+    </div>
+   </div>
+  </div></div>
+ </section>
+
+ <!-- Portfolio -->
+ <section class="screen off-r" id="s-pf" aria-label="Portfolio">
+  <div class="scroll"><div class="col">
+   <div class="hdr"><div class="in"><button class="bk" data-pf-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="h16">Portfolio</span><span style="width:20px"></span></div></div>
+   <div class="sub">
+    <div class="hist" id="hist"></div>
+  
+   </div>
+  </div></div>
+ </section>
+
+ <!-- Your referrals -->
+ <section class="screen off-r" id="s-refs" aria-label="Your Mint Coins">
+  <div class="scroll"><div class="col">
+   <div class="hdr"><div class="in"><button class="bk" data-back aria-label="Back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="h16">Your Mint Coins</span><span style="width:20px"></span></div></div>
+   <div class="pf-empty" id="refsEmpty"><svg width="40" height="40" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-520q150 0 255-47t105-113q0-66-105-113t-255-47q-150 0-255 47T120-680q0 66 105 113t255 47Zm0 100q41 0 102.5-8.5T701-456q57-19 98-49.5t41-74.5v100q0 44-41 74.5T701-356q-57 19-118.5 27.5T480-320q-41 0-102.5-8.5T259-356q-57-19-98-49.5T120-480v-100q0 44 41 74.5t98 49.5q57 19 118.5 27.5T480-420Zm0 200q41 0 102.5-8.5T701-256q57-19 98-49.5t41-74.5v100q0 44-41 74.5T701-156q-57 19-118.5 27.5T480-120q-41 0-102.5-8.5T259-156q-57-19-98-49.5T120-280v-100q0 44 41 74.5t98 49.5q57 19 118.5 27.5T480-220Z"/></svg><b>No Mint Coins yet</b><span>Earn 500 Mint Coins for every friend who joins.</span><button class="btn pri" data-share>Invite &amp; earn</button></div>
+   <div class="sub">
+    <div class="fs">
+     <div class="fhd"><div><div class="fk">Total Mint Coins earned</div><div class="fv">4,000</div></div><div class="fstk" id="fstk" aria-hidden="true"></div></div>
+     <div class="csplit"><div><span>Coins redeemed</span><b id="cRd">0</b></div><div><span>Available coins</span><b id="cNr">0</b></div></div><div class="fsep"></div>
+     <div class="flg">
+      <div class="fl3"><span class="lt">Referrals<em>· 7 friends</em></span><b>3,500</b></div>
+      <div class="fl3 nocs"><span class="lt">Sign-up bonus</span><b>500</b></div>
+      <div class="fl3"><span class="lt">1 Mint Coin worth</span><b>₹0.20</b></div>
+     </div></div>
+    <div class="fl2 nocs" id="bonusRow" style="margin-top:var(--l3-spacing-16)"></div>
+    <div class="h16 refs-title" style="margin:24px 0 12px;color:var(--l3-content-primary)">Your Referrals</div>   <!-- in the app: a section heading, like Portfolio's "Your holdings" (was the KYC note) -->
+    <div class="fl2" id="refRows"></div>
+   </div>
+  </div></div>
+ </section>
+
+ <nav class="bar nv" aria-label="Main">
+  <div class="nv-row"><div class="nv-p"><i class="nv-glow"></i><a href="#" data-tab=""><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M160-200v-360q0-19 8.5-36t23.5-28l240-180q21-16 48-16t48 16l240 180q15 11 23.5 28t8.5 36v360q0 33-23.5 56.5T720-120H600q-17 0-28.5-11.5T560-160v-200q0-17-11.5-28.5T520-400h-80q-17 0-28.5 11.5T400-360v200q0 17-11.5 28.5T360-120H240q-33 0-56.5-23.5T160-200Z"/></svg><span>Home</span></a><a href="#portfolio" data-tab="portfolio"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M706-126q-26 0-44.5-18.5T643-189v-202q0-26 18.5-44.5T706-454h65q26 0 44.5 18.5T834-391v202q0 26-18.5 44.5T771-126h-65Zm-258 0q-26 0-44.5-18.5T385-189v-582q0-26 18.5-44.5T448-834h64q26 0 44.5 18.5T575-771v582q0 26-18.5 44.5T512-126h-64Zm-259 0q-26 0-44.5-18.5T126-189v-382q0-26 18.5-44.5T189-634h65q26 0 44.5 18.5T317-571v382q0 26-18.5 44.5T254-126h-65Z"/></svg><span>Portfolio</span></a><a href="#referrals" data-tab="referrals"><svg class="nv-coin" viewBox="7.5 -2.5 152 152" aria-hidden="true"><defs><linearGradient id="nvCp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcdcdc"/><stop offset=".5" stop-color="#c8c8c8"/><stop offset="1" stop-color="#ababab"/></linearGradient><radialGradient id="nvCf"><stop offset=".78" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="nvCm"><circle cx="83.5" cy="73.5" r="31" fill="url(#nvCf)"/></mask></defs><image href="img/coin.png" width="168" height="168"/><circle cx="83.5" cy="73.5" r="31" fill="url(#nvCp)" mask="url(#nvCm)"/><text x="83.5" y="91.5" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="500" font-size="46" fill="#ffffff99">M</text><text x="83.5" y="89.5" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="500" font-size="46" fill="#555">M</text></svg><span>Coins</span></a><a href="#leaderboard" data-tab="leaderboard"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M269-528v-152h-80v40q0 38 22 68.5t58 43.5Zm422 0q36-13 58-43.5t22-68.5v-40h-80v152ZM434.5-200v-114.2q-49-11.71-87.86-41.97-38.86-30.26-58.05-76.03-80.74-5.65-135.67-65.73Q98-558.02 98-640v-40q0-37.78 26.61-64.39T189-771h80q0-33 23.5-56.5T349-851h262q33 0 56.5 23.5T691-771h80q37.78 0 64.39 26.61T862-680v40q0 81.98-54.92 142.07-54.93 60.08-135.67 65.73-19.19 45.77-58.05 76.03-38.86 30.26-87.86 41.97V-200h110.91q19.16 0 32.33 13.17 13.17 13.18 13.17 32.33t-13.17 32.33Q655.57-109 636.41-109H323.59q-19.16 0-32.33-13.17-13.17-13.18-13.17-32.33t13.17-32.33Q304.43-200 323.59-200H434.5Z"/></svg><span>Ranks</span></a></div>
+  <button class="nv-inv" data-share aria-label="Invite friends"><i class="nv-iglow"></i><span><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M720-520h-80q-17 0-28.5-11.5T600-560q0-17 11.5-28.5T640-600h80v-80q0-17 11.5-28.5T760-720q17 0 28.5 11.5T800-680v80h80q17 0 28.5 11.5T920-560q0 17-11.5 28.5T880-520h-80v80q0 17-11.5 28.5T760-400q-17 0-28.5-11.5T720-440v-80Zm-360 40q-66 0-113-47t-47-113q0-66 47-113t113-47q66 0 113 47t47 113q0 66-47 113t-113 47ZM40-240v-32q0-34 17.5-62.5T104-378q62-31 126-46.5T360-440q66 0 130 15.5T616-378q29 15 46.5 43.5T680-272v32q0 33-23.5 56.5T600-160H120q-33 0-56.5-23.5T40-240Z"/></svg><b>Invite</b></span></button></div>
+ </nav>
+
+ <div class="scrim" id="scrim"></div>
+<div class="sheet" id="infoSh" role="dialog" aria-modal="true" aria-label="Unlock at launch"><div class="hd"></div><h3>Unlocks at launch</h3><div class="d12">Your rewards stay locked until app launches. Here’s how to unlock them.</div><div id="unl" style="margin:24px 0;padding:0">
+   <div class="hz" id="ulz"><ol class="hz-list" id="ul3"></ol></div></div><button class="btn pri go" id="infoOk">Okay</button></div>
+ <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="rdT">
+  <div class="hd"></div>
+  <h3 id="rdT">Redeem Mint Coins</h3>
+  <div class="d12">Redeem in US Markets anytime, before or after launch. The value is fixed.</div>
+  <div class="lines">
+   <div class="ln"><span>Available to redeem</span><b id="rdC">1,500</b></div>
+   <div class="ln"><span>Rate</span><span>₹0.20 per coin</span></div>
+   <div class="ln"><span>You get</span><b class="up" id="rdV">₹300</b></div>
+   <div class="ln"><span>Credited to</span><span>US Markets</span></div>
+  </div>
+  <button class="btn pri go" id="rdGo">Redeem ₹300</button>
+ </div>
+ <!-- Redeem: one screen — what you're redeeming, pick a stock, buy -->
+ <section class="screen full off-r" id="s-pick" aria-label="Redeem Mint Coins">
+  <div class="dustbox" id="dust1"></div>
+  <button class="xbk" data-back-to="referrals" aria-label="Back"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="xtl h16">Claim your reward</div>
+  <!-- the picked stock as a tilted glass tile (pick3d.js) floating over its ticker in huge thin type -->
+  <div class="pwrap"><div class="pt">
+   <div class="pt-stage">
+    <div class="pt-tick" id="pTick" aria-hidden="true">TSLA</div>
+    <div class="pt-tile" id="ptile" aria-hidden="true"><div class="pt-flat" id="pFlat"><img src="img/tok-tsla.png" alt=""></div></div>
+   </div>
+   <div class="pt-line"><span>500 Mint Coins</span><i></i><span><img id="oIcon" src="img/tok-tsla.png" alt=""><b id="oName">Tesla</b></span></div>
+   <p class="pt-fine"><span id="giftFrom">Your sign-up bonus</span>, redeemed in US markets. Swipe the tile or tap a stock to switch.</p>
+   <div class="pt-pick" id="plist" role="radiogroup" aria-label="Stocks"></div>
+  </div></div>
+  <div class="obar">
+   <div class="ln2"><span>Balance: <b class="bal-c" role="text" aria-label="500 Mint Coins"><img src="img/coin-face.png" alt="">500</b></span><span class="tds"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="6" cy="6" r="5"/><path d="M6 5.4v3M6 3.6v.1" stroke-linecap="round"/></svg>10% TDS applicable</span></div>
+   <button class="obuy" id="buyBtn">Claim Tesla</button>
+  </div>
+ </section>
+
+ <!-- Redeem: congratulations -->
+ <section class="screen full off-r" id="s-got" aria-label="Congratulations">
+  <button class="xcl" id="gotClose" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  <div class="gcol">
+   <div class="dustbox" id="dust2"></div>
+   <!-- the claimed stock's glass tile (pick3d.js) lands over its ticker, like the Redeem screen -->
+   <div class="g-stage">
+    <div class="pt-tick g-tick gin" id="gTick" aria-hidden="true">TSLA</div>
+    <div class="g-bloom" aria-hidden="true"><i class="core"></i></div>
+    <div class="pt-tile" id="gtile" aria-hidden="true"><div class="pt-flat"><img src="img/tok-tsla.png" alt=""></div></div>
+   </div>
+   <div class="gtxt gin" style="transition-delay:.35s"><div class="k">Congratulations</div><h2>You got <em id="gotName">Tesla</em></h2><p>worth 500 Mint Coins</p></div>
+  </div>
+  <div class="nudge gin" style="transition-delay:.6s">
+   <span class="gi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="2" y="6" width="12" height="8" rx="1.2"/><path d="M1.5 4h13v2h-13zM8 4v10M8 4C6.5 1.5 4 2 4.5 3.3 5 4.3 8 4 8 4zm0 0c1.5-2.5 4-2 3.5-.7C11 4.3 8 4 8 4z"/></svg></span>
+   <div class="t"><span class="l14">Want another 500 coins?</span><span>Invite a friend, you both earn</span></div>
+   <button class="sh" data-share aria-label="Share invite link"><svg width="18" height="18" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></g></svg></button>
+  </div>
+  <div class="dock">
+   <button class="btn pri" id="viewPf">View in portfolio</button>
+   <div class="tds">10% TDS is deducted when the reward unlocks</div>
+  </div>
+ </section>
+
+
+ <!-- Onboarding: name entry, then a welcome sheet -->
+ <section class="screen" id="s-ob" aria-label="Enter your name">
+  <span class="ob-ok"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M5 8.2l2 2 4-4.2" fill="none" stroke="var(--l3-surface-accent-success-light)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Mobile number verified</span>
+  <h1>Enter your full name</h1>
+  <div class="ob-sub">Same as on your PAN card</div>
+  <input class="ob-in" id="obName" type="text" autocomplete="name" autocapitalize="words" placeholder="Full name" aria-label="Full name">
+  <button class="ob-go" id="obJoin" disabled>Join the waitlist</button>
+  <div class="ob-scrim"></div>
+  <div class="ob-sheet" role="dialog" aria-modal="true" aria-labelledby="obHi">
+   <div class="hd"></div>
+   <img class="ob-coin" src="img/coin.png" alt="">
+   <h2 id="obHi">Congratulations!</h2>
+   <p>You just got 500 mint coins! Use them to trade in US Markets.</p>
+   <button class="ob-go" id="obGo">Let’s Go</button>
+  </div>
+  <div class="ob-full ob-csf" aria-labelledby="csHi"><canvas></canvas>
+   <div class="of-in" style="padding-top:calc(env(safe-area-inset-top) + 24px)">
+    <h2 id="csHi" style="margin-top:auto">Congratulations!</h2>
+    <p>You’re on the Minted waitlist. Refer friends and stay in the top 500 to win these prizes.</p>
+    <div class="cs-pz"><div><img src="img/p-glasses.png" alt=""><b>Ray-Ban Meta</b><span>Smart glasses</span></div><div><img src="img/p-band.png" alt=""><b>Fitbit Air</b><span>Fitness band</span></div><div><span class="ps5p"><img src="img/hp-ps5.png?v=1" alt=""></span><b>PlayStation 5</b><span>Gaming console</span></div></div>
+    <button class="ob-go" id="csOk">Okay</button>
+   </div>
+  </div>
+  <div class="ob-full" aria-labelledby="ofHi">
+   <div class="of-in">
+    <div class="of-stage" aria-hidden="true"><i class="of-glow"></i></div>
+    <h2 id="ofHi">Congratulations!</h2>
+    <p id="ofSub">You got 500 Mint Coins as a sign-up bonus. Use them to claim in US Markets.</p>
+    <button class="ob-go" id="ofClaim">Claim Now</button>
+   </div>
+  </div>
+ </section>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+<button class="restart ext" id="restart" aria-label="Restart prototype"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 0 2-4.7"/><path d="M3.5 3.5v3.3h3.3"/></svg>Restart</button>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* FAQs — copy as in Figma (placeholders) */
+const faqs=[['How Can I Buy Bitcoin In India?','edrederere'],['Can I Buy Bitcoin Directly?','Answer copy to come.'],['How to Buy Bitcoin Stock?','Answer copy to come.'],['What Price To Buy Bitcoin at?','Answer copy to come.'],['What Time To Buy Bitcoin?','Answer copy to come.'],['What Platform To Buy Bitcoin?','Answer copy to come.']];
+$('#faqs').insertAdjacentHTML('beforeend',faqs.map(([q,a],i)=>`<div class="faq"><button aria-expanded="false"><span class="l14">${q}</span><svg><use href="#down"/></svg></button><div class="ans"><div>${a}</div></div></div>`).join(''));
+$('#faqs').addEventListener('click',e=>{const b=e.target.closest('.faq button');if(!b)return;const f=b.parentElement,open=!f.classList.contains('open');f.classList.toggle('open',open);b.setAttribute('aria-expanded',open);});
+
+/* toast + share */
+const toast=$('#toast');let tt;
+const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),1800);};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-toast]'); if(t) say(t.dataset.toast);
+ if(e.target.closest('[data-share]')){const link='https://minted.example/r/SARTHAK96',msg='Join me on Minted and we both get a free US stock worth 500 Mint Coins.';
+  /* a share bottom sheet: the Minted APK's own (Android), else ours (share-sheet.js); copy the link if neither loads */
+  try{if(window.MintedNative&&MintedNative.share){MintedNative.share(msg+' '+link);return;}}catch(_){}
+  if(window.mxShareSheet){mxShareSheet({title:msg,url:link});return;}   /* our share bottom sheet (share-sheet.js), laid out like Android's */
+  (navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>say('Invite link copied'),()=>say(link));}
+});
+
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const sc=$('#sc');
+
+/* leaderboard + referrals data (as in Figma) */
+const lb=[['Rahul Sharma','₹0.20 per coin','1,48,500','m1',''],['Ananya Iyer','₹0.20 per coin','1,21,000','m2',''],['Pranav Rao','₹0.20 per coin','97,500','m3',''],['Vikram Singh','₹0.20 per coin','64,250','mn',''],['Sneha Kapoor','₹0.20 per coin','51,000','mn','']];
+$('#lbRows').innerHTML=lb.map(([n,r,c,m,g],i)=>`<div class="lr"><span class="medal ${m}">${i+1}</span><div class="nm"><span class="l14">${n}</span></div><span class="pts">${c}</span></div>`).join('');
+const bonus={r:1};   /* the sign-up bonus is claimed right after sign-up (the new-user claim flow), so it always shows Redeemed */
+const refs=[['Vidisha',0],['Ritika',0],['Jigisha',1],['Garima',1],['Kavita',1],['Kirtana',1],['Firoza',1]];
+const avail=()=>(bonus.r?0:500)+refs.filter(x=>!x[1]).length*500;
+/* the app's "New user 1": claimed the sign-up reward, no referrals yet → 500 earned (redeemed), empty Your Referrals */
+/* CoinSwitch user sees the same page as New user 1 (user 2026-12-18) */
+const N1=(()=>{try{const u=localStorage.getItem('mintedUser');return u==='n1'||u==='cs'}catch(e){return false}})();
+const CS=(()=>{try{return localStorage.getItem('mintedUser')==='cs'}catch(e){return false}})();   /* CoinSwitch user: no sign-up bonus, so 0 earned and 0 redeemed (user 2026-12-18) */
+if(CS)document.body.dataset.real='cs';
+if(N1){refs.length=0;const fv=document.querySelector('#s-refs .fv');if(fv)fv.textContent=CS?'0':'500';
+ const rl=document.querySelector('#s-refs .fl3 .lt em');if(rl){rl.textContent='· 0 friends';rl.closest('.fl3').querySelector('b').textContent='0';}}
+const chev='<svg width="12" height="12" viewBox="0 0 20 20"><path d="M8 5.5l4.5 4.5L8 14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const tick='<svg width="12" height="12" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function stat(r,k){return r?`<span class="st2">${tick}Redeemed</span>`:`<button class="st2 rbtn" data-rd="${k}">Redeem</button>`;}
+function renderRefs(){
+ ($('#bonusRow')||{}).innerHTML=`<div class="fr"><div class="who"><span class="av coin"><img src="img/coin.png" alt=""></span><div class="in2"><span class="l14">Sign-up bonus</span><span class="sub2"><b class="pts">+500</b> · Welcome reward</span></div></div>${stat(bonus.r,'b')}</div>`;
+ const mb=$('#openRedeem');if(mb){const cs=document.body.dataset.user==='cs',none=!cs&&!avail();mb.querySelector('span').textContent=cs?'Invite & earn':none?'Redeemed':'Claim now';mb.disabled=none;mb.toggleAttribute('data-share',cs);$('#bal').textContent=cs?'Start earning today':N1?(CS?'0':'500'):'4,000';$('#bal').classList.toggle('bt',cs);$('#earned .e2k').hidden=cs;}
+ const rd=refs.filter(r=>r[1]).length*500+(bonus.r&&!CS?500:0),av=avail();$('#cRd').textContent=rd.toLocaleString('en-IN');$('#cNr').textContent=av.toLocaleString('en-IN');
+ $('#refRows').innerHTML=!refs.length?'<div class="pf-empty refs-none"><b>No referrals yet</b><span>Invite friends and earn 500 Mint Coins for every friend who joins.</span><button class="btn pri" data-share>Invite and earn</button></div>':refs.map(([n,r],i)=>`<div class="fr"><div class="who"><span class="av">${n[0]}</span><div class="in2"><span class="l14">${n}</span><span class="sub2"><b class="pts">+500</b> · Joined</span></div></div>${stat(r,i)}</div>`).join('');}
+renderRefs();
+/* podium grows the first time it scrolls into view */
+{const pod=$('#wpPod');if(pod&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){pod.classList.remove('pre');pod.classList.add('grow');io.disconnect();}},{threshold:.6});io.observe(pod);}else if(pod){pod.classList.remove('pre');}}
+/* Congratulations close: back to Mint Coins while there is still something to redeem, else home */
+$('#gotClose').addEventListener('click',()=>{location.hash=document.body.classList.contains('ftu')||!avail()?'':'referrals';});
+$('#s-refs').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(!b)return;openPick(b.dataset.rd);});
+
+/* ---------- redeem flow: pick a US stock worth 500 coins → congratulations ---------- */
+const stocks=[['aapl','Apple','AAPL'],['nvda','NVIDIA','NVDA'],['tsla','Tesla','TSLA'],['msft','Microsoft','MSFT'],['amzn','Amazon','AMZN']];
+let pickFor=null,sel='tsla';
+const checkSvg='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const logos={"aapl": {"p": "<path d=\"M9.1646 5.20073C8.44965 5.20073 7.34329 4.38774 6.1781 4.4164C4.6396 4.43676 3.22931 5.30858 2.43668 6.68946C0.840109 9.46102 2.02491 13.5546 3.58226 15.8073C4.34623 16.9039 5.24746 18.1377 6.44206 18.0992C7.58839 18.0502 8.01827 17.3549 9.40971 17.3549C10.7906 17.3549 11.182 18.0992 12.3962 18.0698C13.6308 18.0502 14.4144 16.9537 15.1685 15.8466C16.0403 14.5735 16.4023 13.3389 16.4219 13.2711C16.3925 13.2613 14.0222 12.3502 13.9935 9.60808C13.9739 7.31542 15.8639 6.21886 15.9521 6.16984C14.8744 4.59363 13.2198 4.41715 12.6413 4.37794C11.133 4.26029 9.86975 5.20073 9.1646 5.20073ZM11.7122 2.88846C12.3479 2.12524 12.768 1.0581 12.6511 0C11.7408 0.0392167 10.6435 0.607104 9.9874 1.37108C9.39915 2.04681 8.89084 3.13432 9.02734 4.17205C10.0364 4.25048 11.0749 3.65318 11.7114 2.88921\" fill=\"black\"/>", "bg": "#ffffff"}, "nvda": {"p": "<path d=\"M6.74828 6.63543V5.55697C6.8547 5.54907 6.96134 5.54455 7.06805 5.5434C10.0259 5.44988 11.9649 8.08796 11.9649 8.08796C11.9649 8.08796 9.8728 10.9923 7.6284 10.9923C7.32824 10.9923 7.03487 10.9455 6.75507 10.8527V7.57512C7.90744 7.71464 8.14048 8.22144 8.82677 9.37381L10.3653 8.08117C10.3653 8.08117 9.24005 6.60904 7.3486 6.60904C7.14813 6.60456 6.94759 6.61338 6.74828 6.63543ZM6.74828 3.06445V4.67686L7.06805 4.6565C11.1783 4.51698 13.8631 8.02762 13.8631 8.02762C13.8631 8.02762 10.7861 11.7713 7.58088 11.7713C7.30184 11.7713 7.02808 11.7449 6.75507 11.6982V12.6974C6.98132 12.7238 7.21511 12.7442 7.44136 12.7442C10.4256 12.7442 12.5848 11.2185 14.6761 9.41982C15.0222 9.69961 16.4408 10.3723 16.735 10.6657C14.7492 12.3309 10.1194 13.6703 7.49415 13.6703C7.24151 13.6703 7.00168 13.6567 6.76186 13.6303V15.0361H18.1V3.06445H6.74828ZM6.74828 10.852V11.7049C3.9903 11.2117 3.22406 8.34136 3.22406 8.34136C3.22406 8.34136 4.54989 6.87526 6.74828 6.63543V7.56834H6.74225C5.58988 7.42806 4.68337 8.50727 4.68337 8.50727C4.68337 8.50727 5.19621 10.3263 6.74904 10.8527M1.85223 8.22069C1.85223 8.22069 3.48425 5.80962 6.75432 5.55622V4.67686C3.13205 4.97023 0 8.03441 0 8.03441C0 8.03441 1.77229 13.1643 6.74828 13.6303V12.6974C3.09812 12.2449 1.85223 8.22069 1.85223 8.22069Z\" fill=\"white\"/>", "bg": "#76b900"}, "tsla": {"p": "<path d=\"M9.05 4.04384L10.9166 1.76173C10.9166 1.76173 14.118 1.82961 17.3051 3.31079C16.4891 4.54461 14.8684 5.14945 14.8684 5.14945C14.7583 4.0642 13.9981 3.79949 11.5848 3.79949L9.05 18.1L6.50016 3.79647C4.10191 3.79647 3.34171 4.06345 3.23085 5.14794C3.23085 5.14794 1.61241 4.54838 0.795646 3.31532C3.982 1.83338 7.18344 1.76475 7.18344 1.76475L9.05 4.04384L9.04698 4.04535H9.05V4.04384ZM9.05 1.10335C11.6255 1.08072 14.575 1.50155 17.5932 2.82285C17.9967 2.09281 18.1 1.77078 18.1 1.77078C14.8005 0.46155 11.7107 0.0113125 9.05 0C6.3893 0.0113125 3.29948 0.460042 0 1.77154C0 1.77154 0.147062 2.16747 0.5068 2.82435C3.52497 1.50004 6.47452 1.08223 9.05 1.10108V1.10335Z\" fill=\"white\"/>", "bg": "radial-gradient(circle at 35% 30%,#e8392f,#c40d0d 60%,#9d0a0a)"}, "msft": {"p": "<path d=\"M8.67288 1.50879H1.5083V8.67337H8.67288V1.50879Z\" fill=\"#F25022\"/><path d=\"M16.5917 1.50879H9.42712V8.67337H16.5917V1.50879Z\" fill=\"#7FBA00\"/><path d=\"M8.67288 9.42676H1.5083V16.5913H8.67288V9.42676Z\" fill=\"#00A4EF\"/><path d=\"M16.5917 9.42676H9.42712V16.5913H16.5917V9.42676Z\" fill=\"#FFB900\"/>", "bg": "#ffffff"}, "amzn": {"p": "<path d=\"M8.22144 12.303C7.75344 12.303 7.35744 12.215 7.03344 12.039C6.71344 11.859 6.46944 11.621 6.30144 11.325C6.13744 11.025 6.05544 10.697 6.05544 10.341C6.05544 10.033 6.10344 9.75505 6.19944 9.50705C6.29944 9.25905 6.45544 9.04305 6.66744 8.85905C6.87944 8.67105 7.15744 8.51505 7.50144 8.39105C7.75344 8.30705 8.04944 8.23105 8.38944 8.16305C8.72944 8.09505 9.10544 8.03105 9.51744 7.97105C9.93344 7.91105 10.3814 7.84505 10.8614 7.77305L10.3034 8.07905C10.3074 7.66305 10.2114 7.35705 10.0154 7.16105C9.82344 6.96505 9.49744 6.86705 9.03744 6.86705C8.77344 6.86705 8.50744 6.93105 8.23944 7.05905C7.97544 7.18705 7.79144 7.40705 7.68744 7.71905L6.28344 7.27505C6.44744 6.73505 6.75544 6.29905 7.20744 5.96705C7.65944 5.63105 8.27144 5.46305 9.04344 5.46305C9.61544 5.46305 10.1214 5.55505 10.5614 5.73905C11.0014 5.91905 11.3334 6.22305 11.5574 6.65105C11.6774 6.88705 11.7494 7.12505 11.7734 7.36505C11.7974 7.60105 11.8094 7.86505 11.8094 8.15705V12.123H10.4594V10.755L10.6694 11.007C10.3654 11.459 10.0234 11.789 9.64344 11.997C9.26744 12.201 8.79344 12.303 8.22144 12.303ZM8.53944 11.085C8.85544 11.085 9.12144 11.029 9.33744 10.917C9.55744 10.805 9.73144 10.675 9.85944 10.527C9.99144 10.375 10.0794 10.237 10.1234 10.113C10.2034 9.93305 10.2494 9.72505 10.2614 9.48905C10.2774 9.25305 10.2854 9.05905 10.2854 8.90705L10.7474 9.03905C10.2834 9.11105 9.89744 9.17305 9.58944 9.22505C9.28544 9.27705 9.03144 9.32705 8.82744 9.37505C8.62744 9.41905 8.44944 9.46905 8.29344 9.52505C8.12944 9.58505 7.99344 9.65305 7.88544 9.72905C7.77744 9.80505 7.69544 9.89305 7.63944 9.99305C7.58744 10.089 7.56144 10.197 7.56144 10.317C7.56144 10.473 7.59944 10.609 7.67544 10.725C7.75144 10.837 7.86144 10.925 8.00544 10.989C8.15344 11.053 8.33144 11.085 8.53944 11.085Z\" fill=\"white\"/><path d=\"M3.3938 12.2178C6.86297 14.4803 11.2371 14.4803 14.7063 12.2178\" stroke-width=\"1.3575\" stroke-linecap=\"round\" stroke=\"#FF9900\"/><path d=\"M13.2733 11.4629L15.0833 12.1416L14.6308 13.9516\" stroke-width=\"1.20667\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#FF9900\"/>", "bg": "#232f3e"}};
+/* stock picker: crisp vector tokens (the logo on its brand colour), so the selection ring sits evenly around them */
+$('#plist').innerHTML=stocks.map(([k,n])=>`<button class="pq" role="radio" data-pk="${k}" aria-label="${n}"><span class="vt" style="background:${logos[k].bg}"><svg viewBox="0 0 18.1 18.1" fill="none">${logos[k].p}</svg></span></button>`).join('');
+/* vector stock faces from the Figma file, inlaid in the silver rim — stays sharp at any size */
+function paintCoin(el,k){const L=logos[k];el.querySelector('.full1').style.display='none';el.querySelector('.rim').style.display='block';
+ const fc=el.querySelector('.fc');fc.style.display='block';fc.style.background=L.bg;
+ fc.innerHTML=`<svg viewBox="0 0 18.1 18.1" width="48%" height="48%" fill="none" style="position:absolute;left:26%;top:26%;overflow:visible">${L.p}</svg>`;}
+function setSel(k,anim,dir){const from=stocks.findIndex(x=>x[0]===sel),to=stocks.findIndex(x=>x[0]===k);dir=dir||(to>from?1:-1); // +1 = next (a left swipe)
+ sel=k;window.__pickSel=k;const st=stocks.find(x=>x[0]===k);
+ document.querySelectorAll('.pq').forEach(b=>{const on=b.dataset.pk===k;b.classList.toggle('on',on);b.setAttribute('aria-checked',on);});
+ $('#buyBtn').textContent='Claim '+st[1];$('#oName').textContent=st[1];$('#oIcon').src='img/tok-'+k+'.png';$('#pFlat img').src='img/tok-'+k+'.png';
+ const tk=$('#pTick');
+ if(anim&&!reduce){ // the ticker slides out the way you swiped and the new one comes in from the other side
+  const x=dir*-40;tk.getAnimations().forEach(a=>a.cancel());
+  tk.animate([{transform:'translateX(0)',opacity:1},{transform:`translateX(${x}px)`,opacity:0}],{duration:260,easing:'ease-in'}).onfinish=()=>{
+   tk.textContent=st[2];tk.animate([{transform:`translateX(${-x}px)`,opacity:0},{transform:'translateX(0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});};}
+ else tk.textContent=st[2];
+ if(window.__pick3d)(!anim&&window.__pick3d.jump?window.__pick3d.jump(k):window.__pick3d.set(k,dir));}
+/* the tile's swipe steps through the list */
+window.__pickStep=d=>{const i=stocks.findIndex(x=>x[0]===sel);setSel(stocks[(i+d+stocks.length)%stocks.length][0],true,d);};
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b&&b.dataset.pk!==sel)setSel(b.dataset.pk,true);});
+function openPick(k){pickFor=k;$('#giftFrom').textContent=k==='b'?'Your sign-up bonus':'A gift from '+refs[+k][0];const f1=!window.__pkSeen;window.__pkSeen=1;setSel(f1?'nvda':'tsla',false);location.hash='pick';if(f1)setTimeout(()=>{if(location.hash==='#pick'&&sel==='nvda')setSel('tsla',true,1)},900);}
+function dust(box,n,h){let o='';for(let i=0;i<n;i++)o+=`<i class="dust" style="left:${(Math.random()*350+5).toFixed(0)}px;top:${(Math.random()*h+40).toFixed(0)}px;animation-delay:${(Math.random()*3).toFixed(2)}s"></i>`;box.innerHTML=o;}
+dust($('#dust1'),26,330);dust($('#dust2'),12,560);
+/* success confetti: a canvas of paper bits with gravity, air drag and flutter (each piece flips as it falls).
+   A burst from behind the tile, then two side cannons; colours lean on the stock's own colour. */
+const gTint={aapl:'#b9c1d6',nvda:'#76b900',tsla:'#e0302a',msft:'#2f86e0',amzn:'#ff9900'};
+function confetti(tint,host,oy){if(reduce)return;
+ host=host||$('#s-got');let cv=host.querySelector('canvas.cf3');if(!cv){cv=document.createElement('canvas');cv.className='cf3';host.appendChild(cv);}
+ const W=host.clientWidth,H=host.clientHeight,z=(host.getBoundingClientRect().width/W)||1,dpr=Math.min((devicePixelRatio||1)*z,3);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+ const cols=[tint,tint,'#1fb56f','#7ee2b0','#f6c544','#ffe7a3','#ffffff'];
+ const P=[],R=Math.random;
+ const shoot=(x,y,n,ang,spread,v0,v1)=>{for(let i=0;i<n;i++){const a=ang+(R()-.5)*spread,v=v0+R()*(v1-v0),k=R();
+  P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:cols[(R()*cols.length)|0],
+   s:k<.55?0:k<.8?1:2, w:k<.55?7+R()*5:k<.8?3.5+R()*2:2.2, h:k<.55?4+R()*3:0, L:k<.8?0:12+R()*10,
+   r:R()*6.28,vr:(R()-.5)*.3,f:R()*6.28,vf:.12+R()*.18,sw:R()*6.28,life:0});}};
+ shoot(host.clientWidth/2,oy||168,110,-Math.PI/2,Math.PI*1.25,7,15);           // bloom out from behind the tile
+ setTimeout(()=>{shoot(-6,H*.62,45,-Math.PI/3,.55,13,19);shoot(W+6,H*.62,45,-Math.PI*2/3,.55,13,19);},260); // side cannons
+ cancelAnimationFrame(cv._raf);let last=performance.now();const t0=last;
+ (function step(now){const dt=Math.min(2,(now-last)/16.67);last=now;g.clearRect(0,0,W,H);let alive=0;
+  for(const p of P){p.life+=dt;p.vy+=.28*dt;p.vx*=Math.pow(.985,dt);p.vy*=Math.pow(.985,dt);if(p.vy>3.2)p.vy=3.2; // gravity, drag, terminal speed
+   p.sw+=.05*dt;p.x+=(p.vx+Math.sin(p.sw)*.6)*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;p.f+=p.vf*dt;
+   if(p.y>H+30)continue;alive++;
+   const fade=Math.min(1,(5200-(now-t0))/800);g.globalAlpha=Math.max(0,fade);
+   g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(1,Math.cos(p.f)); // the flip that makes paper flutter
+   g.fillStyle=p.c;g.strokeStyle=p.c;
+   if(p.s===0)g.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+   else if(p.s===1){g.beginPath();g.arc(0,0,p.w/2,0,6.28);g.fill();}
+   else{g.lineWidth=p.w;g.lineCap='round';g.beginPath();g.moveTo(-p.L/2,0);g.quadraticCurveTo(0,Math.sin(p.f*2)*5,p.L/2,0);g.stroke();} // a little curled streamer
+   g.restore();}
+  g.globalAlpha=1;if(alive&&now-t0<5200)cv._raf=requestAnimationFrame(step);else g.clearRect(0,0,W,H);})(last);}
+$('#buyBtn').addEventListener('click',()=>{
+ const ob=$('#buyBtn'),st=stocks.find(x=>x[0]===sel);ob.classList.add('busy');ob.innerHTML='<i class="spin"></i>Claiming';
+ setTimeout(()=>{
+  if(pickFor==='b')bonus.r=1;else if(pickFor!==null)refs[+pickFor][1]=1;renderRefs();
+  addHist(sel);
+  $('#gotName').textContent=st[1];$('#gTick').textContent=st[2];$('#gtile .pt-flat img').src='img/tok-'+sel+'.png';window.__gotSel=sel;location.hash='got';
+  setTimeout(()=>{ob.classList.remove('busy');ob.textContent='Claim '+st[1];},500);},reduce?0:1100);});
+/* portfolio = redemption history, grouped by day; same stock on the same day adds up */
+const seedHist=()=>[{d:'2026-11-28',k:'amzn',c:500},{d:'2026-12-05',k:'nvda',c:1000},{d:'2026-12-05',k:'aapl',c:1000}];
+let hist=seedHist(),lastNew=null;
+const todayISO=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;};
+const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dLabel=iso=>{const [y,m,d]=iso.split('-').map(Number);return iso===todayISO()?`Today, ${d} ${mon[m-1]}`:`${d} ${mon[m-1]} ${y}`;};
+const tokenHTML=k=>{const L=logos[k];return `<span class="stok"><i style="background:${L.bg}"></i><svg viewBox="0 0 18.1 18.1" fill="none">${L.p}</svg></span>`;};
+/* wallet card: flat token until the Three.js coin (coin3d.js) takes over */
+window.__logos=logos;
+{const fs=$('#fstk');if(fs)fs.innerHTML=['nvda','aapl','tsla'].map(tokenHTML).join('');}
+{const wl=$('#wl');if(wl)wl.innerHTML=tokenHTML('tsla');}
+function renderHist(){
+ if(document.body.dataset.user==='cs'&&!window.csHas){$('#hist').innerHTML='<div class="pf-empty"><svg width="40" height="40" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm80-160h80v-280h-80v280Zm160 0h80v-400h-80v400Zm160 0h80v-160h-80v160Z"/></svg><b>No holdings yet</b><span>Invite friends to earn Mint Coins, then claim them in US markets. They’ll show up here.</span><button class="btn pri" data-share>Invite and earn</button></div>';const e=$('#hist .pf-empty'),sc=$('#s-pf .scroll');requestAnimationFrame(()=>{e.style.minHeight=Math.max(0,sc.clientHeight-(e.getBoundingClientRect().top-sc.getBoundingClientRect().top)*2)+'px';});return;}
+ const ks=[...new Set(hist.map(h=>h.k))];
+ const hold=ks.map(k=>{const hs=hist.filter(h=>h.k===k);return {k,c:hs.reduce((a,h)=>a+h.c,0),n:hs.reduce((a,h)=>a+h.c/500,0),d:hs.map(h=>h.d).sort().pop()};}).sort((a,b)=>b.d.localeCompare(a.d));
+ const lock='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="4.5" width="6" height="4.5" rx="1"/><path d="M3.3 4.5V3.2a1.7 1.7 0 0 1 3.4 0v1.3"/></svg>';
+ $('#hist').innerHTML=hold.map(h=>{const st=stocks.find(x=>x[0]===h.k);
+  return `<div class="hold3${lastNew&&lastNew.k===h.k?' new':''}"><div class="ht3">${tokenHTML(h.k)}<div class="hm"><b>${st[2]}<i class="tlk">${lock}</i></b><span>${st[1]}</span></div><button class="hinfo" aria-label="Info"><svg width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-280q17 0 28.5-11.5T520-320v-160q0-17-11.5-28.5T480-520q-17 0-28.5 11.5T440-480v160q0 17 11.5 28.5T480-280Zm0-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/></svg></button></div>
+   <div class="hb3"><div><span>Mint Coins Worth</span><b>${h.c.toLocaleString('en-IN')}</b></div><div style="text-align:right"><span>Status</span><b class="lk">Locked until launch</b></div></div></div>`;}).join('');
+ const tot=hist.reduce((a,h)=>a+h.c,0).toLocaleString('en-IN');
+ 
+ }
+
+/* How it works v3: three illustrated steps; rows rise in once when the card scrolls into view */
+{const hw=$('#hw');
+ /* step art: plain silhouettes with soft green gradients and a blurred highlight, no outlines */
+ const env=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="hzE1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9958"/><stop offset="0.55" stop-color="#9adebe"/><stop offset="1" stop-color="#def4ea"/></linearGradient><linearGradient id="hzE2" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#063d23"/><stop offset="1" stop-color="#0f9958"/></linearGradient><filter id="hzEb" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <rect x="5" y="12" width="38" height="26" rx="4" fill="url(#hzE1)"/><path d="M5 16a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v1L24 29.5 5 17Z" fill="url(#hzE2)"/>
+  <ellipse cx="15" cy="32" rx="6" ry="2.6" fill="#fff" opacity=".5" filter="url(#hzEb)"/></svg>`;
+ const phone=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="hzP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9958"/><stop offset="0.55" stop-color="#9adebe"/><stop offset="1" stop-color="#def4ea"/></linearGradient><linearGradient id="hzP2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#063d23"/><stop offset="1" stop-color="#0f9958"/></linearGradient><filter id="hzPb" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <circle cx="24" cy="14" r="8" fill="url(#hzP2)"/><path d="M8 40c0-9.4 7.2-15.5 16-15.5S40 30.6 40 40a2.5 2.5 0 0 1-2.5 2.5h-27A2.5 2.5 0 0 1 8 40Z" fill="url(#hzP1)"/>
+  <ellipse cx="16.5" cy="34" rx="4.5" ry="3" fill="#fff" opacity=".5" filter="url(#hzPb)"/></svg>`;
+const coins=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="hzC1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9958"/><stop offset="1" stop-color="#063d23"/></linearGradient><linearGradient id="hzC2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#def4ea"/><stop offset="0.6" stop-color="#9adebe"/><stop offset="1" stop-color="#0f9958"/></linearGradient><filter id="hzCb" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <path d="M8 34v4.5c0 3.3 7.2 6 16 6s16-2.7 16-6V34Z" fill="url(#hzC1)"/><ellipse cx="24" cy="34" rx="16" ry="6" fill="url(#hzC2)"/>
+  <path d="M7 24v4.5c0 3.3 7.2 6 16 6s16-2.7 16-6V24Z" fill="url(#hzC1)"/><ellipse cx="23" cy="24" rx="16" ry="6" fill="url(#hzC2)"/>
+  <path d="M9 14v4.5c0 3.3 7.2 6 16 6s16-2.7 16-6V14Z" fill="url(#hzC1)"/><ellipse cx="25" cy="14" rx="16" ry="6" fill="url(#hzC2)"/>
+  <ellipse cx="20" cy="12.5" rx="6" ry="2" fill="#fff" opacity=".55" filter="url(#hzCb)"/></svg>`;
+ const steps=[[env,'Invite your friends','Send them your link on WhatsApp'],
+  [phone,'They join the waitlist','By signing up with your link'],
+  [coins,'You earn 500 Mint Coins!','Redeem in US markets']];
+ $('#hzList').innerHTML=steps.map(([ic,t,d])=>`<li><span class="hz-ic">${ic}</span><div class="hz-x"><b>${t}</b><span>${d}</span></div></li>`).join('');
+ const io=new IntersectionObserver(es=>{if(es[0].isIntersecting){hw.classList.add('in');io.disconnect();}},{threshold:.35});io.observe(hw);
+ window.resetHow=()=>{hw.classList.remove('in');void hw.offsetWidth;io.observe(hw);};}
+/* Your waitlist: the lucky-draw prizes take turns above the podium */
+{const w=$('#wpPrize');if(w&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const im=[...w.children];let k=0;
+ setInterval(()=>{if(document.hidden)return;im[k].classList.remove('on');k=(k+1)%im.length;im[k].classList.add('on');},2600);}}
+/* Unlock at launch: three tiles */
+{const art={kyc:`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ulK1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9958"/><stop offset="0.55" stop-color="#9adebe"/><stop offset="1" stop-color="#def4ea"/></linearGradient><linearGradient id="ulK2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#063d23"/><stop offset="1" stop-color="#0f9958"/></linearGradient><filter id="ulKb" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <rect x="5" y="10" width="38" height="28" rx="5" fill="url(#ulK1)"/><circle cx="16" cy="22" r="5.5" fill="url(#ulK2)"/><path d="M8.5 34c.8-4.2 3.8-6.8 7.5-6.8s6.7 2.6 7.5 6.8Z" fill="url(#ulK2)"/>
+  <ellipse cx="32" cy="17" rx="6" ry="2.4" fill="#fff" opacity=".55" filter="url(#ulKb)"/></svg>`,trade:`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ulT1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9958"/><stop offset="0.6" stop-color="#9adebe"/><stop offset="1" stop-color="#def4ea"/></linearGradient><linearGradient id="ulT2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#063d23"/><stop offset="1" stop-color="#0f9958"/></linearGradient><filter id="ulTb" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <rect x="7" y="27" width="9" height="15" rx="2.5" fill="url(#ulT1)"/><rect x="19.5" y="19" width="9" height="23" rx="2.5" fill="url(#ulT1)"/><rect x="32" y="9" width="9" height="33" rx="2.5" fill="url(#ulT2)"/>
+  <ellipse cx="24" cy="37" rx="3" ry="4" fill="#fff" opacity=".45" filter="url(#ulTb)"/></svg>`,unlock:`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="ulU1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f9958"/><stop offset="0.55" stop-color="#9adebe"/><stop offset="1" stop-color="#def4ea"/></linearGradient><linearGradient id="ulU2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#063d23"/><stop offset="1" stop-color="#0f9958"/></linearGradient><filter id="ulUb" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><feGaussianBlur stdDeviation="2.2"/></filter></defs>
+  <path d="M15 22V14a9 9 0 0 1 17.5-3" fill="none" stroke="url(#ulU2)" stroke-width="4" stroke-linecap="round"/>
+  <rect x="8" y="21" width="32" height="22" rx="5" fill="url(#ulU1)"/><ellipse cx="17" cy="36" rx="5.5" ry="2.6" fill="#fff" opacity=".55" filter="url(#ulUb)"/></svg>`};
+ $('#ul3').innerHTML=[['kyc','Complete KYC','All online, takes about 2 minutes'],['trade','Trade ₹1,000','In US markets'],['unlock','Unlock your portfolio','Buy more or sell the rewards you claimed']]
+  .map(([k,t,d])=>`<li><span class="hz-ic">${art[k]}</span><div class="hz-x"><b>${t}</b><span>${d}</span></div></li>`).join('');
+ const z=$('#ulz'),io=new IntersectionObserver(es=>{if(es[0].isIntersecting){z.classList.add('in');io.disconnect();}},{threshold:.35});io.observe(z);}
+function addHist(k){const d=todayISO(),ex=hist.find(h=>h.d===d&&h.k===k);if(ex)ex.c+=500;else hist.push({d,k,c:500});lastNew={d,k};window.csHas=1;renderHist();}
+renderHist();
+addEventListener('persona',()=>renderHist());
+let pfFrom='';
+$('#viewPf').addEventListener('click',()=>{pfFrom='referrals';location.hash='portfolio';});
+document.addEventListener('click',e=>{if(e.target.closest('[data-go="portfolio"]'))pfFrom='';if(e.target.closest('[data-pf-back]'))location.hash=pfFrom;});
+const scr={'':'s-home',leaderboard:'s-board',referrals:'s-refs',portfolio:'s-pf',pick:'s-pick',got:'s-got'};
+function route(){const h=location.hash.slice(1),cur=scr[h]?h:'';
+ Object.entries(scr).forEach(([k,id])=>{const el=document.getElementById(id);el.classList.toggle('off-r',k!==cur&&k!=='');el.classList.toggle('off-l',k===''&&cur!=='');});
+ if(cur){const sc2=document.querySelector('#'+scr[cur]+' .scroll, #'+scr[cur]+' .pwrap');if(sc2)sc2.scrollTop=0;}}
+if(['#pick','#got'].includes(location.hash))history.replaceState(null,'','#referrals');
+addEventListener('hashchange',route);route();
+addEventListener('hashchange',navOn);function navOn(){const h=location.hash.slice(1);document.querySelectorAll('.nv-p a').forEach(a=>{const on=a.dataset.tab===h||(a.dataset.tab===''&&!['portfolio','referrals','leaderboard'].includes(h));a.classList.toggle('on',on);if(on)document.querySelector('.nv-glow').style.transform=`translateX(${a.offsetLeft-12}px)`;});}navOn();
+
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go;if(e.target.closest('[data-back]'))location.hash='';const bt=e.target.closest('[data-back-to]');if(bt)location.hash=bt.dataset.backTo;});
+addEventListener('hashchange',()=>{const g=$('#s-got');if(location.hash==='#got'){g.classList.remove('go2');void g.offsetWidth;g.classList.add('go2');
+ const gk=window.__gotSel||sel;$('#s-got .g-stage').style.setProperty('--gt',gTint[gk]);if(window.__got3d)window.__got3d.land(gk);confetti(gTint[gk]);}
+ if(location.hash==='#pick'&&pickFor===null)location.hash='referrals';});
+
+/* onboarding */
+const ob=$('#s-ob'),obIn=$('#obName'),obJoin=$('#obJoin');
+obIn.addEventListener('input',()=>{obJoin.disabled=obIn.value.trim().length<2;});
+obIn.addEventListener('keydown',e=>{if(e.key==='Enter'&&!obJoin.disabled)obJoin.click();});
+obJoin.addEventListener('click',()=>{obIn.blur();const first=obIn.value.trim().split(/\s+/)[0];
+ const hi='Congratulations, '+first.charAt(0).toUpperCase()+first.slice(1)+'!';
+ if(document.body.dataset.user!=='cs'){$('#ofHi').textContent=hi;ob.classList.add('full');const f=$('#s-ob .ob-full:not(.ob-csf)'),a=$('#s-ob .oc:last-child').getBoundingClientRect(),r=f.getBoundingClientRect();
+  setTimeout(()=>confetti('#1fb56f',f,(a.top+a.height/2-r.top)*f.clientHeight/r.height),450);return;}
+ $('#obHi').textContent=hi;ob.classList.add('won');
+ const sh=$('#s-ob .ob-sheet');setTimeout(()=>confetti('#1fb56f',sh,$('#s-ob .ob-coin').offsetTop+62),250);});
+$('#obGo').addEventListener('click',()=>{ob.classList.add('gone');localStorage.obDone=1;});
+if(localStorage.obDone)ob.classList.add('gone');
+/* CoinSwitch user: no name step; a welcome screen with the prizes, Okay goes home */
+const csOb=()=>{if(localStorage.obDone)return;const on=document.body.dataset.user==='cs';ob.classList.remove('csf');ob.classList.toggle('full',on);$('#ofSub').textContent=on?"Invite friends to earn Mint Coins and use them for US market rewards.":"You got 500 Mint Coins as a sign-up bonus. Use them to claim in US Markets.";$('#ofClaim').textContent=on?"Continue":"Claim Now";if(on){$('#ofHi').textContent='Congratulations!';const f=$('#s-ob .ob-full:not(.ob-csf)');setTimeout(()=>{const a=$('#s-ob .oc:last-child').getBoundingClientRect(),r=f.getBoundingClientRect();confetti('#1fb56f',f,(a.top+a.height/2-r.top)*f.clientHeight/r.height);},450);}};
+addEventListener('persona',csOb);csOb();
+$('#csOk').addEventListener('click',()=>{ob.classList.add('gone');ob.classList.remove('csf');localStorage.obDone=1;location.hash='';});
+
+/* new-user welcome: six coins burst from the centre (positions from Figma 4005:6738) */
+logos.goog=logos.goog||{bg:'#fff',p:'<path fill="#4285F4" d="M17.3 9.2c0-.6-.1-1.2-.2-1.7H9.05v3.3h4.6a3.9 3.9 0 0 1-1.7 2.6v2.1h2.75c1.6-1.5 2.6-3.7 2.6-6.3z"/><path fill="#34A853" d="M9.05 17.5c2.3 0 4.2-.75 5.6-2.05l-2.75-2.1c-.75.5-1.7.8-2.85.8-2.2 0-4.05-1.5-4.7-3.5H1.5v2.2a8.45 8.45 0 0 0 7.55 4.65z"/><path fill="#FBBC05" d="M4.35 10.65a5.1 5.1 0 0 1 0-3.2v-2.2H1.5a8.45 8.45 0 0 0 0 7.6z"/><path fill="#EA4335" d="M9.05 3.95c1.25 0 2.35.45 3.25 1.3l2.4-2.4A8.1 8.1 0 0 0 9.05.6 8.45 8.45 0 0 0 1.5 5.25l2.85 2.2c.65-2 2.5-3.5 4.7-3.5z"/>'};
+$('#s-ob .of-stage').insertAdjacentHTML('beforeend',[['amzn',175,258,58,.25],['goog',97,281,60,.35],['msft',257,268,60,.3],['tsla',72,340,68,.45],['nvda',293,322,74,.4],['aapl',181,322,96,.1]]
+ .map(([k,x,y,d,t])=>`<span class="oc" style="--x:${x}px;--y:${y}px;--s:${d}px;--d:${t}s"><i><b><em style="background:${logos[k].bg}"><svg viewBox="0 0 18.1 18.1" fill="none">${logos[k].p}</svg></em></b></i></span>`).join(''));
+$('#ofClaim').addEventListener('click',()=>{if(document.body.dataset.user==='cs'){ob.classList.add('gone');localStorage.obDone=1;location.hash='';return;}document.body.classList.add('ftu');$('#s-pick .xtl').textContent='Claim your reward';ob.classList.add('gone');localStorage.obDone=1;openPick('b');});
+/* first-time claim: no back chevron; ends once the user leaves pick/congrats */
+addEventListener('hashchange',()=>{if(!['#pick','#got'].includes(location.hash)&&document.body.classList.contains('ftu')){document.body.classList.remove('ftu');$('#s-pick .xtl').textContent='Claim your reward';}});
+
+window.resetOb=()=>{delete localStorage.obDone;ob.classList.remove('gone','won','full');csOb();obIn.value='';obJoin.disabled=true;};
+/* coin flips through stock faces once settled */
+/* vector stock faces (sharp at any size): Minted → TSLA → AAPL → NVDA → MSFT → AMZN */
+const faces=[null,'tsla','aapl','nvda','msft','amzn'];
+let ffi=0;
+function setFF(i){ffi=i;const k=faces[i],f=$('#ffc');if(!f)return;if(!k){f.classList.remove('on');return;}
+ const L=logos[k];f.style.background=L.bg;f.innerHTML=`<svg viewBox="0 0 18.1 18.1" fill="none" style="position:absolute;left:24%;top:24%;width:52%;height:52%;overflow:visible">${L.p}</svg>`;f.classList.add('on');}
+function flipFF(){const fl=$('#ffl');if(!fl)return;
+ const a=fl.animate([{transform:'perspective(200px) rotateY(0)'},{transform:'perspective(200px) rotateY(90deg)'}],{duration:220,easing:'ease-in'});
+ a.onfinish=()=>{setFF((ffi+1)%faces.length);fl.animate([{transform:'perspective(200px) rotateY(-90deg)'},{transform:'perspective(200px) rotateY(0)'}],{duration:260,easing:'ease-out'});};}
+
+/* centre the coin + text group within the 360px column */
+/* no intro: the card is shown settled, with the coin in its slot */
+function settle(){}
+/* start only once the coin, tile wall and font are ready, so the first fold never shows a missing coin */
+const imgReady=src=>{const i=new Image();i.src=src;return (i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{});};
+const timeout=ms=>new Promise(r=>setTimeout(r,ms));
+Promise.race([Promise.all([imgReady('img/coin.png'),imgReady('img/wall.png'),document.fonts?document.fonts.ready:0]),timeout(2500)])
+ .then(()=>{
+  settle();
+ });
+
+/* redeem: available in pre-launch too */
+let coins=0;const inr=c=>'₹'+(c*0.2).toLocaleString('en-IN');
+const sheet=$('#sheet'),scrim=$('#scrim');
+const openR=()=>{coins=avail();if(!coins)return;$('#rdC').textContent=coins.toLocaleString('en-IN');$('#rdV').textContent=inr(coins);$('#rdGo').textContent='Redeem '+inr(coins);sheet.classList.add('on');scrim.classList.add('on');};
+const closeR=()=>{sheet.classList.remove('on');scrim.classList.remove('on');};
+$('#openRedeem').addEventListener('click',()=>{if(document.body.dataset.user!=='cs')location.hash='referrals';});
+addEventListener('persona',()=>renderRefs());scrim.addEventListener('click',closeR);
+const iSh=$('#infoSh'),closeI=()=>{iSh.classList.remove('on');scrim.classList.remove('on');};
+document.addEventListener('click',e=>{if(e.target.closest('.hinfo')){iSh.classList.add('on');scrim.classList.add('on');$('#ulz').classList.add('in');}});$('#infoOk').addEventListener('click',closeI);scrim.addEventListener('click',closeI);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeR();});
+$('#rdGo').addEventListener('click',()=>{const v=inr(coins);bonus.r=1;refs.forEach(r=>r[1]=1);coins=0;renderRefs();closeR();say(v+' added to US Markets');});
+/* restart: back to a fresh new user — balance reset and the opening animation */
+$('#restart').addEventListener('click',()=>{
+ if(location.hash)location.hash='';
+closeR();toast.classList.remove('on');sc.scrollTo({top:0});window.resetHow&&resetHow();
+ bonus.r=1;refs.forEach((r,i)=>r[1]=i<2?0:1);renderRefs();hist=seedHist();lastNew=null;window.csHas=0;renderHist();
+ document.querySelectorAll('.faq').forEach((f,i)=>f.classList.remove('open'));
+ settle();setFF(0);window.resetOb&&resetOb();
+});
+}
+</script>
+<script>
+/* full screen on phones: a tap hides the browser's bars (open with ?fs=1, or on any touch screen) */
+(function(){const want=/[?&]fs=1/.test(location.search)||matchMedia('(pointer:coarse)').matches;
+ const el=document.documentElement;if(!want||!el.requestFullscreen)return;
+ const go=()=>{if(!document.fullscreenElement)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});};
+ /* a finger lift (not a press) counts as a user gesture on touch screens */
+ ['pointerup','click'].forEach(t=>addEventListener(t,go,{capture:true}));})();
+</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js"}}</script>
+<script type="module" src="coin3d.js?v=10"></script>
+<script type="module" src="pick3d.js?v=15"></script>
+<div class="persona" id="persona" role="group" aria-label="Prototype user type"><span class="grip" aria-hidden="true"><svg viewBox="0 0 6 12" fill="currentColor"><circle cx="1.5" cy="2" r="1"/><circle cx="4.5" cy="2" r="1"/><circle cx="1.5" cy="6" r="1"/><circle cx="4.5" cy="6" r="1"/><circle cx="1.5" cy="10" r="1"/><circle cx="4.5" cy="10" r="1"/></svg></span><button data-u="new" aria-pressed="true">New user</button><button data-u="cs" aria-pressed="false">CoinSwitch user</button></div>
+<script>
+/* persona pill: drag anywhere; tap a side to switch. The choice is on <body data-user="new|cs"> and fires a "persona" event. */
+(function(){const p=document.getElementById('persona');
+ const set=(u,keep)=>{document.body.dataset.user=u;p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));if(!keep)try{localStorage.setItem('mintedUser',u)}catch(e){}dispatchEvent(new CustomEvent('persona',{detail:u}));};
+ let u='new';try{u=localStorage.getItem('mintedUser')||'new'}catch(e){}if(u==='cs')set('n1',true);else set(u);   /* cs shows New user 1's page; the stored choice stays cs */
+ let sx,sy,ox,oy,moved=false,down=false;
+ p.addEventListener('pointerdown',e=>{e.preventDefault();down=true;moved=false;const r=p.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
+  if(!moved){moved=true;p.classList.add('drag');try{p.setPointerCapture(e.pointerId)}catch(_){}}
+  const w=p.offsetWidth,h=p.offsetHeight;p.style.transform='none';
+  p.style.left=Math.max(4,Math.min(innerWidth-w-4,ox+dx))+'px';p.style.top=Math.max(4,Math.min(innerHeight-h-4,oy+dy))+'px';});
+ addEventListener('pointerup',e=>{if(!down)return;down=false;p.classList.remove('drag');
+  if(moved)p._drag=Date.now();});
+ p.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-(p._drag||0)<300)return;const b=e.target.closest('button');if(b)set(b.dataset.u);});
+})();
+</script>
+<script src="../share-sheet.js"></script>
+</body>
+</html>

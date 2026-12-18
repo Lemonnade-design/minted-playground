@@ -1,0 +1,20 @@
+{
+  "id": "onboarding",
+  "title": "Sign in",
+  "description": "Splash, terms, mobile number, OTP, PIN and biometrics — the way into Minted.",
+  "designSystem": {
+    "name": "Lemonnade V3 (L3)",
+    "commit": "cdf73c6",
+    "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
+  },
+  "prototype": {
+    "flow": "https://lemonnade-design.github.io/minted/#/onboarding",
+    "screen": "https://lemonnade-design.github.io/minted/#/<screen-id>"
+  },
+  "screens": [],
+  "files": [
+    "src/flows/onboarding/README.md",
+    "src/flows/onboarding/index.tsx"
+  ],
+  "shared": []
+}

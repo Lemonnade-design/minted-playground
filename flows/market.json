@@ -1,0 +1,20 @@
+{
+  "id": "market",
+  "title": "Market",
+  "description": "The Market tab: most traded, watchlist and new listings, every US asset with price and change.",
+  "designSystem": {
+    "name": "Lemonnade V3 (L3)",
+    "commit": "cdf73c6",
+    "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
+  },
+  "prototype": {
+    "flow": "https://lemonnade-design.github.io/minted/#/market",
+    "screen": "https://lemonnade-design.github.io/minted/#/<screen-id>"
+  },
+  "screens": [],
+  "files": [
+    "src/flows/market/README.md",
+    "src/flows/market/index.tsx"
+  ],
+  "shared": []
+}

@@ -1,0 +1,20 @@
+{
+  "id": "profile",
+  "title": "Profile",
+  "description": "Profile and settings.",
+  "designSystem": {
+    "name": "Lemonnade V3 (L3)",
+    "commit": "cdf73c6",
+    "docs": "https://lemonnade-design.github.io/lemonnade-v3-docs/llms.txt"
+  },
+  "prototype": {
+    "flow": "https://lemonnade-design.github.io/minted/#/profile",
+    "screen": "https://lemonnade-design.github.io/minted/#/<screen-id>"
+  },
+  "screens": [],
+  "files": [
+    "src/flows/profile/README.md",
+    "src/flows/profile/index.tsx"
+  ],
+  "shared": []
+}
