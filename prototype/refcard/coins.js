@@ -2,7 +2,7 @@
    a reeded cylinder in the stock's own metal colour, a raised lip on each face and glossy enamel faces
    painted from the same vector logos (window.__logos). One canvas covers the stage; each coin is placed in
    CSS pixels from data-coins, floats on its own phase, and the hero coin flips through the stocks. */
-import * as THREE from '/prototype/referral/vendor/three/three.module.min.js';
+import * as THREE from '/minted-playground/prototype/referral/vendor/three/three.module.min.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
 import LOGOS from './logos.js';
 

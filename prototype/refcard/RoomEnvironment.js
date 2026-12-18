@@ -8,7 +8,7 @@ import {
  	PointLight,
  	Scene,
  	Object3D,
-} from '/prototype/referral/vendor/three/three.module.min.js';
+} from '/minted-playground/prototype/referral/vendor/three/three.module.min.js';
 
 /**
  * This class represents a scene with a basic room setup that can be used as

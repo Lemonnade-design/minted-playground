@@ -416,7 +416,7 @@ const coins=`<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient i
    Those pages are not part of this file, so here they do nothing. */
 document.addEventListener('click',e=>{if(e.target.closest('.nv-p a'))e.preventDefault();});
 </script>
-<script type="importmap">{"imports":{"three":"/prototype/referral/vendor/three/three.module.min.js","three/addons/environments/RoomEnvironment.js":"/prototype/referral/vendor/three/RoomEnvironment.js"}}</script>
+<script type="importmap">{"imports":{"three":"/minted-playground/prototype/referral/vendor/three/three.module.min.js","three/addons/environments/RoomEnvironment.js":"/minted-playground/prototype/referral/vendor/three/RoomEnvironment.js"}}</script>
 <script type="module">
 /* Wallet card coin: one Three.js stock coin with real depth that flips to the next stock.
    A silver cylinder (reeded rim) with a raised lip on each side and glossy enamel faces
@@ -659,14 +659,14 @@ if(new URLSearchParams(location.search).has('embed')){
    new IntersectionObserver(([e])=>{const past=!e.isIntersecting&&e.boundingClientRect.top<(e.rootBounds?e.rootBounds.top:0)+80;dock.classList.toggle('on',past);},{threshold:0,rootMargin:'-72px 0px 0px 0px'}).observe(hero);}}
  /* no Fitbit: the podium and the prize row show the three prizes from the app's refer card */
  const pz=[...document.querySelectorAll('#wpPrize img')];
- [['/prototype/referral/img/coin-tsla.png'],['/prototype/refcard/ps5.png'],['/prototype/refcard/glasses.png']].forEach(([src],i)=>{if(pz[i])pz[i].src=src;});
+ [['/minted-playground/prototype/referral/img/coin-tsla.png'],['/minted-playground/prototype/refcard/ps5.png'],['/minted-playground/prototype/refcard/glasses.png']].forEach(([src],i)=>{if(pz[i])pz[i].src=src;});
  /* US stocks on the podium: three coins — Tesla in front, Apple and Nvidia a little smaller behind it on each side.
     Drawn once into one picture (3× for sharpness): the side coins are the Tesla coin's silver rim (img/coin-rim.png)
     around each stock's own vector logo, the front one is img/coin-tsla.png. 96 × 50 CSS px. */
  (async()=>{const L=window.__logos||(typeof logos!=='undefined'?logos:null);if(!L||!pz[0])return;
   const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src;});
   const K=3,W=96,H=50,c=document.createElement('canvas');c.width=W*K;c.height=H*K;const g=c.getContext('2d');g.scale(K,K);
-  const [rim,tsla]=await Promise.all([load('/prototype/referral/img/coin-rim.png'),load('/prototype/referral/img/coin-tsla.png')]);
+  const [rim,tsla]=await Promise.all([load('/minted-playground/prototype/referral/img/coin-rim.png'),load('/minted-playground/prototype/referral/img/coin-tsla.png')]);
   const side=async(k,cx,bottom,d)=>{const lg=L[k];if(!lg)return;const cy=bottom-d/2,f=d*.82;
    g.save();g.beginPath();g.arc(cx,cy,f/2,0,Math.PI*2);g.clip();
    const cols=(lg.bg.match(/#[0-9a-f]{3,8}/gi)||['#888']);if(cols.length>1){const gr=g.createRadialGradient(cx-f*.15,cy-f*.2,0,cx,cy,f*.7);cols.forEach((col,i)=>gr.addColorStop(i/(cols.length-1),col));g.fillStyle=gr;}else g.fillStyle=cols[0];
@@ -679,10 +679,10 @@ if(new URLSearchParams(location.search).has('embed')){
   g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=6;g.shadowOffsetY=2;g.drawImage(tsla,W/2-22,H-44,44,44);g.restore();
   pz[0].src=c.toDataURL('image/png');})().catch(()=>{});
  const fb=[...document.querySelectorAll('.prize')].find(p=>/Fitbit/.test(p.textContent));
- if(fb){const im=fb.querySelector('img');if(im){im.src='/prototype/referral/img/coin-tsla.png';im.width=48;im.height=48;}
+ if(fb){const im=fb.querySelector('img');if(im){im.src='/minted-playground/prototype/referral/img/coin-tsla.png';im.width=48;im.height=48;}
   fb.querySelector('b').textContent='US market';fb.querySelector('span:not(.ps5p)').textContent='Rewards';   /* the prize is the stock itself, like "Smart glasses" / "Gaming console" */}
 }
 </script>
-<script src="/prototype/share-sheet.js"></script>
+<script src="/minted-playground/prototype/share-sheet.js"></script>
 </body>
 </html>

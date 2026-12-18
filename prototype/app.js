@@ -2173,7 +2173,7 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
  function finish(){try{sessionStorage.setItem('mx-in','1')}catch(e){}el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');
   const home=to=>{stack=[to==='portfolio'?'s07':'s01'];show();if(AUTH.done)AUTH.done();};
   if(AUTH.claim){AUTH.claim=false;stack=['s01'];show();claimFlow(el.parentElement,home);}else home('home');},280);}
- function claimFlow(host,done){const f=document.createElement('iframe');f.className='claimfx';f.title='Claim your sign-up bonus';f.src='/prototype/claim/index.html?embed';   /* the file by name: the dev server answers a bare folder with the app itself */
+ function claimFlow(host,done){const f=document.createElement('iframe');f.className='claimfx';f.title='Claim your sign-up bonus';f.src='/minted-playground/prototype/claim/index.html?embed';   /* the file by name: the dev server answers a bare folder with the app itself */
   const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='minted-claim')return;removeEventListener('message',on);
    f.classList.add('out');setTimeout(()=>f.remove(),280);done(e.data.to);};
   addEventListener('message',on);host.appendChild(f);
@@ -2396,7 +2396,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
  if(btn.length){const bt=Math.min(...btn.map(top)),bb=Math.max(...btn.map(e=>top(e)+(parseFloat(e.style.height)||0)));
   const pill=lay.querySelector('.pnlpill'),pb=pill?top(pill)+parseFloat(pill.style.height):bt-20,ct=pb+24,CH=76,   /* 76 = the 52 of content + 12 above and below (was 96 with the subtext, removed) */D=bb-(ct+CH+4);btn.forEach(e=>e.remove());
   const coins=document.createElement('div');coins.className='rewardcard';coins.style.cssText=`left:16px;top:${ct}px;width:328px;height:${CH}px`;
-  coins.innerHTML='<div class="rw-t"><span class="rw-tag" data-size="sm" data-color="neutral" data-variant="secondary">Available coins</span><b><img class="rw-coin" src="/prototype/assets/coin-silver.png" alt="Minted silver coin">4,000</b></div><button type="button" class="l3-btn rw-cta" data-variant="buy" data-size="md" data-to="s24">Claim now</button>';
+  coins.innerHTML='<div class="rw-t"><span class="rw-tag" data-size="sm" data-color="neutral" data-variant="secondary">Available coins</span><b><img class="rw-coin" src="/minted-playground/prototype/assets/coin-silver.png" alt="Minted silver coin">4,000</b></div><button type="button" class="l3-btn rw-cta" data-variant="buy" data-size="md" data-to="s24">Claim now</button>';
   (pill||lay.lastChild).after(coins);
   [...lay.children].forEach(e=>{const t=top(e);if(isNaN(t))return;
    if(t===80&&(e.classList.contains('uad0o4996')||e.classList.contains('glow'))){e.style.height=(parseFloat(e.style.height)-D)+'px';if(e.dataset.oh)e.dataset.oh=String(+e.dataset.oh-D);return;}
@@ -2436,7 +2436,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
     b.style.cssText=`left:12px;top:${top}px;width:336px;height:${h}px`;b.setAttribute('aria-label','Refer a friend: you both get US stocks worth 500 Mint Coins each. Refer now.');return b};
   const rw=mk('rc-w',wt,WH),rl=mk('rc-l',lt,SH),rp=mk('rc-p',pt,PH),rq=mk('rc-p rc-r',qt,PH),rlv=mk('rc-lv',lvt+HH,LH),rlg=mk('rc-lv rc-lg',lgt+HH,LH),ra=mk('rc-p rc-r rc-gr',qt,PH),rpd=mk('rc-p rc-pd',pdt+HH,PDH);rpd.setAttribute('aria-label','Refer and earn: win Ray-Ban Meta glasses, a PS 5 or free US stocks. Invite friends and earn 500 Mint Coins each. Invite friends.');
   rp.setAttribute('aria-label','For every friend who joins, you and your friend each get a free US stock worth 500 Mint Coins. Invite friends.');rlv.setAttribute('aria-label','For every friend who joins, you and your friend each get a free US stock worth 500 Mint Coins. Invite friends.');ra.setAttribute('aria-label','For every friend who joins, you and your friend each get a free US stock worth 500 Mint Coins. Invite friends.');rq.setAttribute('aria-label','For every friend who joins, you and your friend each get a free US stock worth 500 Mint Coins. Invite friends.');
-  import('/prototype/refcard/refcard.js').then(m=>{if(GREEN){m.mount(rc);m.mountVertical(rv,rvc);}if(SILVER)m.mountSilver(rs);if(ORIG)m.mountGreen(rgc);if(PITCH)m.mountPitch(rp);if(MIRROR)m.mountPitchRight(rq);if(GOLDV)m.mountPitchGoldRight(ra);   /* green, coin on the right (user 2026-12-18); mountPitchGold + 'rc-p rc-au' is the gold one */if(LAURELO)m.mountLaurelOpen(rlv);if(LAURELG)m.mountLaurelGreen(rlg);if(PODIUM)import('/prototype/refcard/podium.js').then(p=>p.mountPodium(rpd));if(GIFT)import('/prototype/refcard/gift.js').then(g=>g.mountGift(rgf));if(LAUREL){m.mountWreath(rw);m.mountGreenLaurel(rl);}
+  import('/minted-playground/prototype/refcard/refcard.js').then(m=>{if(GREEN){m.mount(rc);m.mountVertical(rv,rvc);}if(SILVER)m.mountSilver(rs);if(ORIG)m.mountGreen(rgc);if(PITCH)m.mountPitch(rp);if(MIRROR)m.mountPitchRight(rq);if(GOLDV)m.mountPitchGoldRight(ra);   /* green, coin on the right (user 2026-12-18); mountPitchGold + 'rc-p rc-au' is the gold one */if(LAURELO)m.mountLaurelOpen(rlv);if(LAURELG)m.mountLaurelGreen(rlg);if(PODIUM)import('/minted-playground/prototype/refcard/podium.js').then(p=>p.mountPodium(rpd));if(GIFT)import('/minted-playground/prototype/refcard/gift.js').then(g=>g.mountGift(rgf));if(LAUREL){m.mountWreath(rw);m.mountGreenLaurel(rl);}
    /* premium dark shell (styles.css · .refcard.rp-shell); the refer content stays as refcard.js draws it */
    rc.classList.add('rp-shell');
   }).catch(e=>console.warn('refcard',e));
@@ -2474,14 +2474,14 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
      background light), the prizes standing on its lit slab. Tap → the referral home, like the refer card. */
   lv.setAttribute('role','button');lv.tabIndex=0;lv.setAttribute('aria-label','Refer a friend: you both get US Market Rewards worth 500 Mint Coins. Refer now.');
   lv.addEventListener('click',()=>openRefHome());
-  lv.innerHTML='<span class="lv-bg" aria-hidden="true"></span><span class="lv-clip" aria-hidden="true"><img class="lv-pod" src="/prototype/refcard/podium-v2.png" alt=""></span>'
+  lv.innerHTML='<span class="lv-bg" aria-hidden="true"></span><span class="lv-clip" aria-hidden="true"><img class="lv-pod" src="/minted-playground/prototype/refcard/podium-v2.png" alt=""></span>'
    +'<span class="rc2-tx lv-tx"><b>Refer &amp; you both get <em>US Market Rewards</em></b><span class="rc2-s">worth 500 Mint Coins each</span>'
    +'<span class="rc2-cta">Refer now<svg width="12" height="12" viewBox="0 0 16 16"><path d="M6 12l4-4-4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>'
    /* the prizes take turns on the podium's centre block (PS5 → Ray-Ban Meta): each drops in under a spotlight, lands
       with its contact shadow, rests, lifts off; styles.css · .lv-stage */
    +'<span class="lv-stage" aria-hidden="true"><i class="lv-beam"></i><i class="lv-halo"></i><i class="lv-floor"></i>'
-   +'<span class="lv-prize lv-p1"><i class="lv-shadow"></i><img src="/prototype/refcard/ps5.png" alt=""></span>'
-   +'<span class="lv-prize lv-p2"><i class="lv-shadow"></i><img src="/prototype/refcard/glasses.png" alt=""></span></span>';
+   +'<span class="lv-prize lv-p1"><i class="lv-shadow"></i><img src="/minted-playground/prototype/refcard/ps5.png" alt=""></span>'
+   +'<span class="lv-prize lv-p2"><i class="lv-shadow"></i><img src="/minted-playground/prototype/refcard/glasses.png" alt=""></span></span>';
   rc.after(lv);trim-=D4;
   /* premium prize card (a minimal take on the same prize, after the user's references): a deep green tonal panel lit
      from the top-right corner, a fine glassy hairline, a soft light streak and a slow sheen; on the left a small brand
@@ -2493,7 +2493,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
    pm.setAttribute('aria-label','Top referrers win a PS5 or Ray-Ban Meta. Refer more.');
    pm.style.cssText=`left:12px;top:${t2}px;width:336px;height:${PH}px`;
    pm.innerHTML='<span class="pm-bg" aria-hidden="true"><i class="pm-streak"></i><i class="pm-glow"></i><i class="pm-floor"></i>'
-    +'<img class="pm-ps5" src="/prototype/refcard/ps5.png" alt=""><img class="pm-gl" src="/prototype/refcard/glasses.png" alt="">'
+    +'<img class="pm-ps5" src="/minted-playground/prototype/refcard/ps5.png" alt=""><img class="pm-gl" src="/minted-playground/prototype/refcard/glasses.png" alt="">'
     +'<i class="pm-spark pm-s1"></i><i class="pm-spark pm-s2"></i><i class="pm-sheen"></i></span>'
     +'<span class="pm-tx"><span class="pm-eye">Top referrer prize</span><b class="pm-t">Win a PS5<br>or Ray-Ban Meta</b>'
     +'<span class="pm-link"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 7.5l5-5M3.5 2.5h4v4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Refer more</span></span>';
@@ -2546,7 +2546,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
    The Home refer cards (Refer now · Refer more) open it over the app. Its back arrow (or the phone's Back) closes it;
    its Claim now opens Your Mint Coins (s24). */
 function openRefHome(){const dev=document.getElementById('device');if(!dev||dev.querySelector('.claimfx.refhome:not(.out)'))return;
- const f=document.createElement('iframe');f.className='claimfx refhome';f.title='Refer and earn';f.src='/prototype/refhome/index.html?embed';   /* the file by name: the dev server answers a bare folder with the app itself */
+ const f=document.createElement('iframe');f.className='claimfx refhome';f.title='Refer and earn';f.src='/minted-playground/prototype/refhome/index.html?embed';   /* the file by name: the dev server answers a bare folder with the app itself */
  const close=then=>{removeEventListener('message',on);f.classList.add('out');setTimeout(()=>f.remove(),280);if(then)then();};
  const on=e=>{if(e.source!==f.contentWindow||!e.data||e.data.type!=='minted-refhome')return;
   if(e.data.to==='coins')close(()=>{const b=document.createElement('button');b.hidden=true;b.dataset.to='s24';dev.appendChild(b);b.click();b.remove();});
@@ -2624,7 +2624,7 @@ setTimeout(()=>{const sc=document.getElementById('s07'),lay=sc&&sc.querySelector
    `<div class="pc2-pnl"><b>${pnl.innerHTML}</b><span class="${up?'up':'dn'}">${pct?pct.innerHTML:''}</span></div></div>`+
    `<i class="pc2-div"></i><div class="pc2-m">${[0,1,2].map(i=>`<div><span>${L[i].innerHTML}</span><b>${V[i].innerHTML}</b></div>`).join('')}</div></div>`+
    `<div class="pc2-strip" role="note" aria-label="Reward locked, unlocks after launch">`+
-   `<span class="pc2-pad"><span class="pc2-lock"><img src="/prototype/assets/reward-lock.svg" width="13.8583" height="13.8583" alt=""></span></span>`+
+   `<span class="pc2-pad"><span class="pc2-lock"><img src="/minted-playground/prototype/assets/reward-lock.svg" width="13.8583" height="13.8583" alt=""></span></span>`+
    `<span class="pc2-tx"><b>Reward Locked</b><span>Unlocks after launch</span></span>`+
    `</div>`;   /* no chevron, not tappable (user, 2026-12-18) */
   [bg,...mem].forEach(e=>{if(!hs.includes(e))e.remove();});
@@ -2693,5 +2693,5 @@ setTimeout(()=>{const sc=document.getElementById('s07'),lay=sc&&sc.querySelector
  const b=document.createElement('button');b.type='button';b.className='coinpill';b.dataset.to='s24';
  b.style.cssText='right:56px;top:36px;height:32px';   /* 8 left of the 32px Search circle at x 312 */
  const paint=()=>{const u=document.documentElement.dataset.user,n=u==='cs'||u==='n1'?'0':'4,000';   /* New user 1: 0 (user 2026-12-18; was 500) */   /* same as Home's Available coins card */
-  b.innerHTML=`<img src="/prototype/assets/coin-silver.png" width="20" height="20" alt=""><span>${n}</span>`;   /* just the number (user 2026-12-18); the label below still says Mint Coins */b.setAttribute('aria-label',`${n} Mint Coins. Open Your Mint Coins`);};
+  b.innerHTML=`<img src="/minted-playground/prototype/assets/coin-silver.png" width="20" height="20" alt=""><span>${n}</span>`;   /* just the number (user 2026-12-18); the label below still says Mint Coins */b.setAttribute('aria-label',`${n} Mint Coins. Open Your Mint Coins`);};
  paint();addEventListener('minted-user',paint);f.appendChild(b);})();

@@ -20,7 +20,7 @@ async function mountPile(host, isOn) {
 const PRIZES = ['Ray-Ban Meta', 'a PS 5', 'free US stocks'];
 const HOLD = 2800; // ms each prize stays on the podium
 export function mountPodium(card, key = '__refcardP') {
-  const img = (f, alt) => `<span class="rf-float"><img src="/prototype/refcard/${f}" alt="${alt}" draggable="false"><img src="/prototype/refcard/${f}" alt="" class="rf-glint" aria-hidden="true"></span>`;
+  const img = (f, alt) => `<span class="rf-float"><img src="/minted-playground/prototype/refcard/${f}" alt="${alt}" draggable="false"><img src="/minted-playground/prototype/refcard/${f}" alt="" class="rf-glint" aria-hidden="true"></span>`;
   card.innerHTML = `${SYMS}
    <span class="rf-show" aria-hidden="true">
     <span class="rf-spot"></span>
