@@ -469,3 +469,7 @@ html.pv .fab { display: none !important; }
 *,
 *:focus,
 *:focus-visible { outline: none !important; -webkit-tap-highlight-color: transparent; }
+
+/* ---- Developer link (?dev, preview.js): the phone and the switch dock only ---- */
+html.pv-dev body { grid-template-columns: minmax(0, 1fr); }
+html.pv-dev .pv-panel, html.pv-dev #settings, html.pv-dev #fab { display: none !important; }

@@ -46,6 +46,9 @@
     return
   }
   root.classList.add('pv')
+  // Developer link (?dev, user 2026-12-18): only the phone and the dock (New user / Existing user, Name screen, Restart) —
+  // no flows panel, no prototype settings. Same site, so it always shows the latest publish. preview.css · html.pv-dev
+  if (new URLSearchParams(location.search).has('dev')) root.classList.add('pv-dev')
 
   // Screen names come from the prototype's own page list.
   const names = {}
