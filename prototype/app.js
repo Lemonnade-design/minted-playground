@@ -2396,7 +2396,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
  if(btn.length){const bt=Math.min(...btn.map(top)),bb=Math.max(...btn.map(e=>top(e)+(parseFloat(e.style.height)||0)));
   const pill=lay.querySelector('.pnlpill'),pb=pill?top(pill)+parseFloat(pill.style.height):bt-20,ct=pb+24,CH=76,   /* 76 = the 52 of content + 12 above and below (was 96 with the subtext, removed) */D=bb-(ct+CH+4);btn.forEach(e=>e.remove());
   const coins=document.createElement('div');coins.className='rewardcard';coins.style.cssText=`left:16px;top:${ct}px;width:328px;height:${CH}px`;
-  coins.innerHTML='<div class="rw-t"><span class="rw-tag" data-size="sm" data-color="neutral" data-variant="secondary">Available coins</span><b><img class="rw-coin" src="/minted-playground/prototype/assets/coin-silver.png" alt="Minted silver coin">4,000</b></div><button type="button" class="l3-btn rw-cta" data-variant="buy" data-size="md" data-to="s24">Claim now</button>';
+  coins.innerHTML='<div class="rw-t"><span class="rw-tag" data-size="sm" data-color="neutral" data-variant="secondary">Available coins</span><b><img class="rw-coin" src="/minted-playground/prototype/assets/coin-silver.png" alt="Minted silver coin">4,000</b></div><button type="button" class="l3-btn rw-cta" data-variant="buy" data-size="sm" data-to="s24">Claim now</button>';
   (pill||lay.lastChild).after(coins);
   [...lay.children].forEach(e=>{const t=top(e);if(isNaN(t))return;
    if(t===80&&(e.classList.contains('uad0o4996')||e.classList.contains('glow'))){e.style.height=(parseFloat(e.style.height)-D)+'px';if(e.dataset.oh)e.dataset.oh=String(+e.dataset.oh-D);return;}
@@ -2693,5 +2693,5 @@ setTimeout(()=>{const sc=document.getElementById('s07'),lay=sc&&sc.querySelector
  const b=document.createElement('button');b.type='button';b.className='coinpill';b.dataset.to='s24';
  b.style.cssText='right:56px;top:36px;height:32px';   /* 8 left of the 32px Search circle at x 312 */
  const paint=()=>{const u=document.documentElement.dataset.user,n=u==='cs'||u==='n1'?'0':'4,000';   /* New user 1: 0 (user 2026-12-18; was 500) */   /* same as Home's Available coins card */
-  b.innerHTML=`<img src="/minted-playground/prototype/assets/coin-silver.png" width="20" height="20" alt=""><span>${n}</span>`;   /* just the number (user 2026-12-18); the label below still says Mint Coins */b.setAttribute('aria-label',`${n} Mint Coins. Open Your Mint Coins`);};
+  b.innerHTML=`<img src="/minted-playground/prototype/assets/coin-silver.png" width="24" height="24" alt=""><span>${n}</span>`;   /* just the number (user 2026-12-18); the label below still says Mint Coins */b.setAttribute('aria-label',`${n} Mint Coins. Open Your Mint Coins`);};
  paint();addEventListener('minted-user',paint);f.appendChild(b);})();

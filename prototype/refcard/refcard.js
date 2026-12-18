@@ -160,7 +160,7 @@ export async function mountSilver(card, key = '__refcardS', o = {}) {
    <span class="rcs-tx">
     <b>${o.lead || 'Refer &amp; you both get'}</b>
     <em class="rcs-name">Tesla</em>
-    <span class="rcs-sub">shares worth 500 Mint Coins each</span>
+    <span class="rcs-sub">shares worth <img class="mc-ico" src="/minted-playground/prototype/assets/coin-silver.png" alt="Mint Coins">500 each</span>
     <span class="rcs-cta">${o.cta || 'Refer now'}${CHEV}</span>
    </span>`;
   const nm = card.querySelector('.rcs-name');
