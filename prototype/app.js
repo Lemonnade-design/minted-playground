@@ -967,7 +967,7 @@ const DISC_TXT='Tokenised perpetuals are not associated with, sponsored by, endo
  const bm=[...lay.querySelectorAll('svg.ic')].find(s=>s.querySelector('use')&&s.querySelector('use').getAttribute('href')==='#i8ic6t');
  const info=document.createElement('button');info.className='disc-i';info.setAttribute('aria-label','About tokenised perpetuals');
  info.innerHTML='<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 9v4.6M10 6.4v.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
- if(bm){info.style.left=(parseFloat(bm.style.left)-32)+'px';info.style.top=(parseFloat(bm.style.top)+2)+'px';info.dataset.otop=parseFloat(bm.style.top)+2;}
+ if(bm){info.style.left=parseFloat(bm.style.left)+'px';   /* in the bookmark's place: the bookmark is gone from every asset page (user 2026-12-18; was 32 before it) */info.style.top=(parseFloat(bm.style.top)+2)+'px';info.dataset.otop=parseFloat(bm.style.top)+2;}
  lay.appendChild(info);
  function relayout(){const fut=typeof amode!=='undefined'&&amode==='futures';   /* the token-perp note belongs to Positions only */
   if(dismissed||fut){card.classList.add('hide');info.classList.remove('hide');delete SHIFTS.disc;}
@@ -1110,7 +1110,7 @@ window.CA_LEV=false;
   if(v==='c4'){mk(`<span class="ca-ic">${bolt}</span><p><b>Activate leverage</b><small class="ca-st">Off</small></p>${sw()}`,fb,'ca-row ca-dockrow','left:16px;top:682px;width:328px;height:52px');sc.classList.add('ca-dock');$('.scroll',sc).style.paddingBottom='170px';}
   if(v.startsWith('c6')){const bm=[...lay.querySelectorAll('svg.ic')].find(x=>x.querySelector('use')&&x.querySelector('use').getAttribute('href')==='#i8ic6t'),inf=$('.disc-i',lay);
     if(bm){moved.push([bm,lay,bm.style.cssText]);fx.appendChild(bm);bm.classList.add('hdr-bm');bm.style.cssText='left:288px;top:40px;width:24px;height:24px';   /* 12px before search (box 320) */}
-    if(inf){moved.push([inf,lay,inf.style.cssText]);fx.appendChild(inf);inf.style.cssText='left:252px;top:40px;width:24px;height:24px;margin:0';   /* 12px before bookmark */}
+    if(inf){moved.push([inf,lay,inf.style.cssText]);fx.appendChild(inf);inf.style.cssText='left:288px;top:40px;width:24px;height:24px;margin:0';   /* the bookmark's place, 12px before search (no bookmark, user 2026-12-18; was 252, before it) */}
     const bolt12='<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 1.5L3.5 9h3.8l-.9 5.5L12.5 7H8.6z" fill="currentColor"/></svg>';
     const M={c6:`<span class="ca-l">Upto 100x Leverage</span>${sw()}`,
      c6b:`<button class="c6b" role="switch" aria-checked="false" aria-label="Activate leverage">${bolt12}<span class="off">Leverage</span><span class="on">Leverage on</span></button>`,
@@ -2179,6 +2179,9 @@ const otpWrongMsg=()=>{const n=OTP_TRIES-(AUTH.tries||0);return AUTH.lock?'Too m
   addEventListener('message',on);host.appendChild(f);
   f._close=()=>on({source:f.contentWindow,data:{type:'minted-claim',to:'home'}});}   /* the phone's Back (window.__mxBack) */
  window.authStart=(onDone)=>{try{sessionStorage.removeItem('mx-in')}catch(e){}let sk=false;try{sk=localStorage.getItem('kuber-skip-auth')==='1';}catch(e){}if(sk){clearTimeout(AUTH.t);el.hidden=true;try{sessionStorage.setItem('mx-in','1')}catch(e){}if(onDone)onDone();return;}AUTH.done=onDone;AUTH.num='';AUTH.otp='';AUTH.pin='';el.hidden=false;go('splash');clearTimeout(AUTH.t);AUTH.t=setTimeout(()=>smoothTo(AUTH.mode==='pin'?'pin':'login'),AUTH.splash==='s5'?5400:AUTH.splash==='s1'?4200:3000);};
+ /* Restart (the switch dock, user 2026-12-18): the new-user claim flow again from its first page, Congratulations · Claim now, over Home */
+ window.mxRestartClaim=()=>{clearTimeout(AUTH.t);try{sessionStorage.setItem('mx-in','1')}catch(e){}el.hidden=true;document.querySelectorAll('#device .claimfx').forEach(x=>x.remove());
+  stack=['s01'];show();claimFlow(el.parentElement,to=>{stack=[to==='portfolio'?'s07':'s01'];show();});};
  window.authSkipNow=()=>{clearTimeout(AUTH.t);try{sessionStorage.setItem('mx-in','1')}catch(e){}if(!el.hidden){el.hidden=true;stack=['s01'];show();}};
  window.authShow=s=>{clearTimeout(AUTH.t);AUTH.done=null;AUTH.otp='';AUTH.pin='';AUTH.num=s==='splash'||s==='login'?'':'9876543210';otpReset();el.hidden=false;still=true;go(s);still=false;};   // the preview's panel: open one sign-in step
  el.addEventListener('click',e=>{e.stopPropagation();const k=e.target.closest('[data-k]');
@@ -2540,7 +2543,7 @@ setTimeout(()=>{const lay=document.querySelector('#s01 .layer');if(!lay)return;
   const SHOW=[[4,'Option 4'],[6,'Option 4 · Dotted']],DEF=4,KEY='mintedRefOpt2',get=()=>{try{const v=+localStorage.getItem(KEY);return SHOW.some(([n])=>n===v)?v:DEF}catch(e){return DEF}};
   const w=document.createElement('div');w.className='upill ropill';w.setAttribute('role','group');w.setAttribute('aria-label','Refer & Earn option');
   w.innerHTML='<span class="ro-l">Refer &amp; Earn</span>'+SHOW.map(([n,l])=>`<button type="button" data-o="${n}" aria-label="${l}">${l}</button>`).join('');
-  document.body.appendChild(w);
+  window.mxDock(w);
   const set=n=>{apply(n);w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.o===n));try{localStorage.setItem(KEY,n)}catch(e){}};
   w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(+b.dataset.o);
    const sc=document.querySelector('#s01 .scroll'),h=G[+b.dataset.o-1][0];if(sc&&h)sc.scrollTo({top:Math.max(0,top(h)-120),behavior:'smooth'});});
@@ -2570,23 +2573,41 @@ window.__mxBack=()=>{const o=[...document.querySelectorAll('#device .claimfx:not
    program's rules): Home's rewards card shows 0 coins with Invite & earn, the claim flow after sign-in
    is just Congratulations + Continue, and Your Mint Coins starts empty. The pages inside the app (Your Mint Coins,
    the referral home, the claim flow) read the same key, so they are reloaded on a switch. */
+/* ===== Prototype switch dock (user 2026-12-18): the user-type switch, the Refer & Earn options and Restart, stacked in one
+   floating dock just right of the phone (top-centre when there's no room beside it). Drag it anywhere by any part; a tap
+   still switches. Once dragged it stays where it was put. */
+window.mxDock=(()=>{let d=null,placed=false;
+ const GRIP='<span class="grip" aria-hidden="true"><svg viewBox="0 0 6 12" fill="currentColor"><circle cx="1.5" cy="2" r="1"/><circle cx="4.5" cy="2" r="1"/><circle cx="1.5" cy="6" r="1"/><circle cx="4.5" cy="6" r="1"/><circle cx="1.5" cy="10" r="1"/><circle cx="4.5" cy="10" r="1"/></svg></span>';
+ const place=()=>{if(!d||placed)return;const ph=document.getElementById('phone')||document.getElementById('device');if(!ph)return;const r=ph.getBoundingClientRect(),G=20;
+  if(r.width&&r.right+G+d.offsetWidth<=innerWidth-8){d.classList.remove('top');d.style.left=(r.right+G)+'px';d.style.top=Math.max(8,r.top)+'px';}
+  else{d.classList.add('top');d.style.left=Math.max(8,(innerWidth-d.offsetWidth)/2)+'px';d.style.top='8px';}};
+ const make=()=>{d=document.createElement('div');d.className='pvdock';d.setAttribute('role','toolbar');d.setAttribute('aria-label','Prototype controls');
+  d.innerHTML='<div class="upill dk-grip" title="Drag to move">'+GRIP+'<span class="dk-l">Prototype</span></div>';
+  const rs=document.createElement('div');rs.className='upill rspill';rs.innerHTML='<button type="button" class="dk-rs" aria-label="Restart from Congratulations">↻ Restart</button>';
+  rs.querySelector('button').addEventListener('click',()=>{if(window.mxRestartClaim)window.mxRestartClaim();});
+  d.appendChild(rs);document.body.appendChild(d);
+  let sx,sy,ox,oy,down=false,moved=false,dragAt=0;
+  d.addEventListener('pointerdown',e=>{down=true;moved=false;const r=d.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;});
+  addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
+   if(!moved){moved=true;placed=true;d.classList.add('drag');}
+   d.style.left=Math.max(4,Math.min(innerWidth-d.offsetWidth-4,ox+dx))+'px';d.style.top=Math.max(4,Math.min(innerHeight-d.offsetHeight-4,oy+dy))+'px';});
+  addEventListener('pointerup',()=>{if(!down)return;down=false;d.classList.remove('drag');if(moved)dragAt=Date.now();});
+  d.addEventListener('click',e=>{if(Date.now()-dragAt<300){e.stopPropagation();e.preventDefault();}},true);   /* a drag isn't a tap */
+  addEventListener('resize',place);if(window.ResizeObserver){const ph=document.getElementById('phone');if(ph)new ResizeObserver(place).observe(ph);}
+  [0,300,1200].forEach(ms=>setTimeout(place,ms));};
+ /* add a switch to the dock, above Restart */
+ return el=>{if(!d)make();d.insertBefore(el,d.querySelector('.rspill'));place();};})();
 (()=>{const KEY='mintedUser',get=()=>{try{const v=localStorage.getItem(KEY);return v==='cs'||v==='pc'||v==='n1'?v:'new'}catch(e){return 'new'}};
  const p=document.createElement('div');p.className='upill';p.setAttribute('role','group');p.setAttribute('aria-label','Prototype user type');
- p.innerHTML='<span class="grip" aria-hidden="true"><svg viewBox="0 0 6 12" fill="currentColor"><circle cx="1.5" cy="2" r="1"/><circle cx="4.5" cy="2" r="1"/><circle cx="1.5" cy="6" r="1"/><circle cx="4.5" cy="6" r="1"/><circle cx="1.5" cy="10" r="1"/><circle cx="4.5" cy="10" r="1"/></svg></span><button type="button" data-u="new">New user</button><button type="button" data-u="n1">New user 1</button><button type="button" data-u="cs">CoinSwitch user</button><button type="button" data-u="pc">Portfolio cards</button>';
- document.body.appendChild(p);
+ p.innerHTML='<button type="button" data-u="new">New user</button><button type="button" data-u="n1">New user 1</button><button type="button" data-u="cs">CoinSwitch user</button><button type="button" data-u="pc">Portfolio cards</button>';
+ window.mxDock(p);
  const set=(u,first)=>{document.documentElement.dataset.user=u;p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===u));
   try{localStorage.setItem(KEY,u)}catch(e){}
   dispatchEvent(new CustomEvent('minted-user',{detail:u}));
   if(!first)document.querySelectorAll('#device iframe').forEach(f=>{try{f.contentWindow.location.reload()}catch(e){}});};
  set(get(),true);
- /* drag anywhere; tap a side to switch */
- let sx,sy,ox,oy,moved=false,down=false,dragAt=0;
- p.addEventListener('pointerdown',e=>{down=true;moved=false;const r=p.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;});
- addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
-  if(!moved){moved=true;p.classList.add('drag');}
-  p.style.transform='none';p.style.left=Math.max(4,Math.min(innerWidth-p.offsetWidth-4,ox+dx))+'px';p.style.top=Math.max(4,Math.min(innerHeight-p.offsetHeight-4,oy+dy))+'px';});
- addEventListener('pointerup',()=>{if(!down)return;down=false;p.classList.remove('drag');if(moved)dragAt=Date.now();});
- p.addEventListener('click',e=>{e.stopPropagation();if(Date.now()-dragAt<300)return;const b=e.target.closest('button');if(b&&b.dataset.u!==document.documentElement.dataset.user)set(b.dataset.u);
+ /* tap a side to switch (the dock it sits in does the dragging) */
+ p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(b&&b.dataset.u!==document.documentElement.dataset.user)set(b.dataset.u);
   /* "Portfolio cards" opens Portfolio (once signed in), where that state's card version shows */
   const au=document.getElementById('auth');
   if(b&&b.dataset.u==='pc'&&!(au&&!au.hidden)){const nb=document.querySelector('#device .screen.on .fixed.bottom .hs[data-to="s07"]');   /* only once signed in, from a main tab */
