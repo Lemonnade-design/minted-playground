@@ -48,8 +48,8 @@
   root.classList.add('pv')
   // Developer link (?dev, user 2026-12-18): only the phone and the dock (New user / Existing user, Name screen, Restart) —
   // no flows panel, no prototype settings. Same site, so it always shows the latest publish. preview.css · html.pv-dev
-  // The devs' own address (/dev/, made by scripts/publish-playground.sh) carries data-dev="1" on <html>, so there is no
-  // ?dev to delete; there the panel and the settings are left out of the page altogether (not just hidden).
+  // The devs' own address (dev.html, made by scripts/publish-playground.sh) carries data-dev="1" on <html>, so there is
+  // no ?dev to delete. The panel stays in the page (the preview's code uses it), hidden: preview.css · html.pv-dev
   const devOnly = root.dataset.dev === '1'
   if (devOnly || new URLSearchParams(location.search).has('dev')) root.classList.add('pv-dev')
 
@@ -102,7 +102,6 @@
       </div>`).join('')}
     </nav>`
   document.body.insertBefore(panel, stage.nextSibling)
-  if (devOnly) queueMicrotask(() => { panel.remove(); settings && settings.remove(); $('#fab') && $('#fab').remove() })
 
   panel.addEventListener('click', (e) => {
     const f = e.target.closest('.pv-flow')
