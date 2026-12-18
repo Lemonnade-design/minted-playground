@@ -2606,7 +2606,12 @@ window.__mxBack=()=>{const o=[...document.querySelectorAll('#device .claimfx:not
    floating dock just right of the phone (top-centre when there's no room beside it). Drag it anywhere by any part; a tap
    still switches. Once dragged it stays where it was put. */
 window.mxDock=(()=>{let d=null,placed=false;
- const place=()=>{if(!d||placed)return;const ph=document.getElementById('phone')||document.getElementById('device');if(!ph)return;const r=ph.getBoundingClientRect(),G=20;
+ /* on a phone (the preview's full-screen pv-app layout, user 2026-12-18) the dock is a bottom sheet behind a floating filter
+    button: tap it to open the switches, tap outside or Restart to close. On a desktop it's the dock beside the phone. */
+ const sheet=()=>document.documentElement.classList.contains('pv-app');let fab=null,scrim=null;
+ const open=v=>{if(!d)return;d.classList.toggle('open',v);scrim&&scrim.classList.toggle('on',v);fab&&fab.setAttribute('aria-expanded',String(v));};
+ const mode=()=>{if(!d)return;const s=sheet();d.classList.toggle('dk-sheet',s);if(s){d.style.left='';d.style.top='';}else open(false);if(fab)fab.hidden=!s;if(!s)place();};
+ const place=()=>{if(!d||placed||sheet())return;const ph=document.getElementById('phone')||document.getElementById('device');if(!ph)return;const r=ph.getBoundingClientRect(),G=20;
   if(r.width&&r.right+G+d.offsetWidth<=innerWidth-8){d.classList.remove('top');d.style.left=(r.right+G)+'px';d.style.top=Math.max(8,r.top)+'px';}
   else{d.classList.add('top');d.style.left=Math.max(8,(innerWidth-d.offsetWidth)/2)+'px';d.style.top='8px';}};
  const make=()=>{d=document.createElement('div');d.className='pvdock';d.setAttribute('role','toolbar');d.setAttribute('aria-label','Prototype controls');
@@ -2614,17 +2619,23 @@ window.mxDock=(()=>{let d=null,placed=false;
   /* Name screen toggle (user 2026-12-18): off by default — the claim flow opens on Congratulations; on — "Enter your full name" first (claim/index.html reads mintedNameStep) */
   const nm=rs.querySelector('.dk-nm'),nmGet=()=>{try{return localStorage.getItem('mintedNameStep')==='1'}catch(e){return false}},nmPaint=()=>nm.setAttribute('aria-pressed',nmGet());nmPaint();
   nm.addEventListener('click',()=>{try{localStorage.setItem('mintedNameStep',nmGet()?'0':'1')}catch(e){}nmPaint();});
-  rs.querySelector('.dk-rs').addEventListener('click',()=>{if(window.mxRestartClaim)window.mxRestartClaim();});
+  rs.querySelector('.dk-rs').addEventListener('click',()=>{if(window.mxRestartClaim)window.mxRestartClaim();open(false);});
   d.appendChild(rs);document.body.appendChild(d);
+  fab=document.createElement('button');fab.type='button';fab.className='dk-fab';fab.setAttribute('aria-label','Prototype filters');fab.setAttribute('aria-expanded','false');fab.hidden=true;
+  fab.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  fab.addEventListener('click',()=>open(!d.classList.contains('open')));
+  scrim=document.createElement('div');scrim.className='dk-scrim';scrim.addEventListener('click',()=>open(false));document.body.append(scrim,fab);
+  d.insertAdjacentHTML('afterbegin','<i class="dk-handle" aria-hidden="true"></i>');
+  new MutationObserver(mode).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
   let sx,sy,ox,oy,down=false,moved=false,dragAt=0;
-  d.addEventListener('pointerdown',e=>{down=true;moved=false;const r=d.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;});
+  d.addEventListener('pointerdown',e=>{if(sheet())return;down=true;moved=false;const r=d.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;});
   addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(!moved&&Math.hypot(dx,dy)<5)return;
    if(!moved){moved=true;placed=true;d.classList.add('drag');}
    d.style.left=Math.max(4,Math.min(innerWidth-d.offsetWidth-4,ox+dx))+'px';d.style.top=Math.max(4,Math.min(innerHeight-d.offsetHeight-4,oy+dy))+'px';});
   addEventListener('pointerup',()=>{if(!down)return;down=false;d.classList.remove('drag');if(moved)dragAt=Date.now();});
   d.addEventListener('click',e=>{if(Date.now()-dragAt<300){e.stopPropagation();e.preventDefault();}},true);   /* a drag isn't a tap */
   addEventListener('resize',place);if(window.ResizeObserver){const ph=document.getElementById('phone');if(ph)new ResizeObserver(place).observe(ph);}
-  [0,300,1200].forEach(ms=>setTimeout(place,ms));};
+  [0,300,1200].forEach(ms=>setTimeout(()=>{mode();place();},ms));};
  /* add a switch to the dock, above Restart */
  return el=>{if(!d)make();d.insertBefore(el,d.querySelector('.rspill'));place();};})();
 /* only New user and Existing user (n1) are offered (user 2026-12-18); CoinSwitch user (cs) and Portfolio cards (pc) are

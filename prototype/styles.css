@@ -2280,3 +2280,17 @@ ol button.on{background:var(--stage)}
 /* Home coin pill: hidden while the Available coins card is on screen (app.js · cp-off), fades in once it scrolls away */
 #device .coinpill{transition:opacity .2s,transform .2s}
 #device .coinpill.cp-off{opacity:0;transform:scale(.92);pointer-events:none}
+
+/* dock on a phone (app.js · mxDock, user 2026-12-18): a floating filter button opens it as a bottom sheet */
+.dk-fab{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:2147482991;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--l3-border-intense);border-radius:50%;
+ background:rgb(from var(--l3-surface-secondary) r g b / var(--l3-opacity-90));color:var(--l3-content-primary);box-shadow:0 6px 20px rgb(0 0 0 / .5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer}
+.dk-fab[hidden]{display:none}
+.dk-fab[aria-expanded="true"]{background:var(--l3-surface-inverted);color:var(--l3-content-inverted)}
+.dk-scrim{position:fixed;inset:0;z-index:2147482989;background:rgb(0 0 0 / .5);opacity:0;pointer-events:none;transition:opacity .25s}
+.dk-scrim.on{opacity:1;pointer-events:auto}
+.dk-handle{display:none}
+.pvdock.dk-sheet{left:0!important;right:0;top:auto!important;bottom:0;align-items:flex-start;gap:var(--l3-spacing-12);padding:var(--l3-spacing-12) var(--l3-spacing-16) calc(var(--l3-spacing-24) + env(safe-area-inset-bottom));
+ background:var(--l3-surface-secondary);border-top:1px solid var(--l3-border-intense);border-radius:20px 20px 0 0;cursor:default;transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.pvdock.dk-sheet.open{transform:none}
+.pvdock.dk-sheet .dk-handle{display:block;align-self:center;width:36px;height:4px;border-radius:2px;background:var(--l3-border-intense);margin-bottom:var(--l3-spacing-04)}
+.pvdock.dk-sheet .upill{box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
