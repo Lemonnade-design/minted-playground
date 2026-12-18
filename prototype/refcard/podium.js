@@ -17,7 +17,7 @@ async function mountPile(host, isOn) {
   draw(0); if (reduce) return;
   const tick = t => { if (isOn()) draw(t); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
 }
-const PRIZES = ['Ray-Ban Meta', 'a PS5 console', 'US stock rewards'];
+const PRIZES = ['Ray-Ban Meta', 'PS5 console', 'US stock rewards'];   // "PS5 console", no "a" (user 2026-12-18)
 const HOLD = 2800; // ms each prize stays on the podium
 export function mountPodium(card, key = '__refcardP') {
   const img = (f, alt) => `<span class="rf-float"><img src="/minted-playground/prototype/refcard/${f}" alt="${alt}" draggable="false"><img src="/minted-playground/prototype/refcard/${f}" alt="" class="rf-glint" aria-hidden="true"></span>`;

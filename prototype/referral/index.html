@@ -900,9 +900,9 @@ if(!location.hash||location.hash==='#')location.replace('#referrals');
 /* back arrow on Your Mint Coins → the prototype steps back to Home */
 document.addEventListener('click',e=>{if(location.hash!=='#referrals'||!e.target.closest('#s-refs [data-back]'))return;
  e.preventDefault();e.stopImmediatePropagation();const b=parent.document.querySelector('#s24 .mc-back');if(b)b.click();},true);
-/* View in portfolio (Congratulations) → Minted's Portfolio page; the frame goes back to Your Mint Coins for next time */
+/* Go to Home (Congratulations; user 2026-12-18, was View in portfolio → Portfolio) → Minted's Home; the frame goes back to Your Mint Coins for next time */
 document.addEventListener('click',e=>{if(!e.target.closest('#viewPf'))return;e.preventDefault();e.stopImmediatePropagation();
- const b=parent.document.querySelector('#s24 .mc-pf');if(b)b.click();setTimeout(()=>location.replace('#referrals'),400);},true);
+ const d=parent.document.getElementById('device');if(d){const b=parent.document.createElement('button');b.hidden=true;b.dataset.to='s01';d.appendChild(b);b.click();b.remove();}setTimeout(()=>location.replace('#referrals'),400);},true);
 /* the referral app's home (waitlist) is not part of Minted: anything that goes there lands on Your Mint Coins instead */
 addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')location.replace('#referrals');});
 </script>
@@ -910,6 +910,9 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
 #s-refs .hdr .in{justify-content:flex-start}#s-refs .hdr .in>.h16{margin-left:-4px}#s-refs .hdr .in>span:last-child:not(.h16){display:none}
 </style>
 <style>nav.bar.nv{display:none!important}.sbar{display:none!important}#persona{display:none!important} /* + the referral demo's user-type switch */</style>
+<style>/* Claim your reward: the line under the tile is the stock name alone (user 2026-12-18). "500 Mint Coins" and the divider
+   are said on the screen before; the stock icon is already on the tile and in the row below. #oIcon stays in the DOM: the script still sets it. */
+.pt-line{justify-content:center}.pt-line>span:first-child,.pt-line>i,.pt-line #oIcon{display:none}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1091,11 +1094,11 @@ addEventListener('hashchange',()=>{if(!location.hash||location.hash==='#')locati
   </div>
   <div class="nudge gin" style="transition-delay:.6s">
    <span class="gi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><rect x="2" y="6" width="12" height="8" rx="1.2"/><path d="M1.5 4h13v2h-13zM8 4v10M8 4C6.5 1.5 4 2 4.5 3.3 5 4.3 8 4 8 4zm0 0c1.5-2.5 4-2 3.5-.7C11 4.3 8 4 8 4z"/></svg></span>
-   <div class="t"><span class="l14">Want another 500 coins?</span><span>Invite a friend, you both earn</span></div>
+   <div class="t"><span class="l14">Get 500 coins on every invite</span><span>Invite a friend, you both earn</span></div>
    <button class="sh" data-share aria-label="Share invite link"><svg width="18" height="18" viewBox="0 0 20 20"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14.5" cy="4.5" r="2.2"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="14.5" cy="15.5" r="2.2"/><path d="M7.4 8.9l5.2-3.2M7.4 11.1l5.2 3.2"/></g></svg></button>
   </div>
   <div class="dock">
-   <button class="btn pri" id="viewPf">View in portfolio</button>
+   <button class="btn pri" id="viewPf">Go to Home</button>
    <div class="tds">10% TDS is deducted when the reward unlocks</div>
   </div>
  </section>

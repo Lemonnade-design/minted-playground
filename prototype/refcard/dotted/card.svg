@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="336" height="128" viewBox="0 0 336 128" fill="none">
+<!-- Home · Refer & Earn, Option 4 · Dotted card (user 2026-12-18): Figma "Referral Program" 4905:21395 (Card) redrawn at
+     Option 4's size, 336 x 128. Fill #1C201E → #090A09, a blurred brand-green glow from the top-right, a 1px dotted
+     "ticket" hairline 6 in (white 10%, 2 on / 2 off, radius 14), a 1px edge fading from green to white 10%. Its drop
+     shadow (0 16 32, black 60%) is box-shadow in styles.css · .rc-dt. -->
+<defs>
+ <linearGradient id="f" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#1C201E"/><stop offset="1" stop-color="#090A09"/></linearGradient>
+ <linearGradient id="e" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#5ED999" stop-opacity=".42"/><stop offset=".35" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+ <clipPath id="c"><rect width="336" height="128" rx="20"/></clipPath>
+ <filter id="b" x="-200" y="-200" width="800" height="500" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<g clip-path="url(#c)">
+ <rect width="336" height="128" rx="20" fill="url(#f)"/>
+ <rect x="6.5" y="6.5" width="323" height="115" rx="13.5" stroke="#fff" stroke-opacity=".1" stroke-dasharray="2 1.95"/>
+ <g opacity=".3" filter="url(#b)"><ellipse cx="341.2" cy="-13.7" rx="146" ry="88.7" fill="#0F9958" fill-opacity=".5"/></g>
+</g>
+<rect x=".5" y=".5" width="335" height="127" rx="19.5" stroke="url(#e)"/>
+</svg>

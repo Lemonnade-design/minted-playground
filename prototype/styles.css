@@ -2239,3 +2239,9 @@ ol button.on{background:var(--stage)}
 /* Home · the Refer & Earn option switch (user 2026-12-18): a second pill under the user-type pill */
 .upill.ropill{top:52px;align-items:center}
 .upill.ropill .ro-l{padding:0 8px 0 10px;font:var(--l3-text-label-12);color:var(--l3-content-secondary);white-space:nowrap}
+
+/* ===== Home · Refer & Earn, Option 4 · Dotted (.rc-dt, user 2026-12-18): Option 4's card and content as they are (.rc-pd),
+   in the card from Figma "Referral Program" 4905:21395 — refcard/dotted/card.svg holds its fill, top-right green glow,
+   dotted hairline and edge; the drop shadow is Figma's (0 16 32, black 60%). */
+#device .refcard.rc-g.rc-pd.rc-dt{background:url(refcard/dotted/card.svg) 0 0/100% 100% no-repeat;border-radius:20px;box-shadow:0 16px 32px rgb(0 0 0 / .6)}
+#device .refcard.rc-dt::before,#device .refcard.rc-dt::after{display:none}
