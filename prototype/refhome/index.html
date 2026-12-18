@@ -274,7 +274,12 @@ body[data-user="cs"] #earned{padding: 16px 16px 16px 20px;gap: 16px}
 </style>
 <style>/* Refer & Earn (Know more) top: the sticky header and the hero panel behind it in L3 surface-primary (user 2026-12-18;
    were #1C1F1E, surface-secondary, which read as a light grey on the black page) */
-.top.stk{background:var(--l3-surface-primary)}.hero.hv2{background-color:var(--l3-surface-primary)}</style>
+.top.stk{background:var(--l3-surface-primary)}
+/* "Refer & Earn" title centred in the header (user 2026-12-18; was left-aligned after the back arrow): equal insets both sides so it sits on the screen's centre line */
+html.embed #phone .top .emb-title{left:48px;right:48px;justify-content:center}
+/* Your rank row (user 2026-12-18): the rank in the same 28 px circle as the rows above (.medal.mn), no "#"; the number steps
+   down to fit — 1 digit L3 Label 14, 2 digits Label 12, 3+ digits Label 10 (data-len, set below) */
+.me .medal.me-rk[data-len="2"]{font:var(--l3-text-label-12)}.me .medal.me-rk[data-len="3"],.me .medal.me-rk[data-len="4"]{font:var(--l3-text-label-10)}.hero.hv2{background-color:var(--l3-surface-primary)}</style>
 <style>/* Refer & Earn: the sticky bottom "Invite friends" (user 2026-12-18) — L3 primary (white: surface-inverted, content-inverted),
    lg (48 tall, radius 12, Heading 16), on a solid page-colour band pinned to the bottom (was a see-through fade; its
    colours came from /@l3 token files that don't exist on the published site, so the button showed blank) */
@@ -337,7 +342,7 @@ html.embed #phone .emb-dock .l3-btn{--btn-surface:var(--l3-surface-inverted);--b
     <div class="rows" id="lbRowsH"></div>
     <div>
      <div class="yr"><i></i>YOUR RANK<i></i></div>
-     <div class="me"><span class="pill2">#96</span><div class="nm" style="flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)"><span class="l14">You</span></div><span class="pts">4,000</span></div>
+     <div class="me"><span class="medal mn me-rk" aria-label="Rank 96">96</span><div class="nm" style="flex:1;display:flex;flex-direction:column;gap:var(--l3-spacing-04)"><span class="l14">You</span></div><span class="pts">4,000</span></div>
     </div>
    </div>
   </div>
@@ -694,5 +699,6 @@ if(new URLSearchParams(location.search).has('embed')){
 }
 </script>
 <script src="/minted-playground/prototype/share-sheet.js"></script>
+<script>document.querySelectorAll('.me .me-rk').forEach(e=>e.dataset.len=Math.min(4,e.textContent.trim().length));</script>
 </body>
 </html>
